@@ -3,3 +3,6 @@
 .claude/
 .claude-code-debugger/
 node_modules/
+
+# build-loop runtime state (local only)
+.build-loop/
