@@ -40,11 +40,12 @@
 .studio .slide-card { box-shadow:0 3px 13px #213b2b07; min-height:235px; border-radius:11px; }
 .studio .slide-card.selected { border-color:var(--line); box-shadow:0 3px 13px #213b2b07; }
 .studio .slide-card:hover { border-color:var(--accent); }
-.studio .card-top { padding:14px 18px 0; }
+.studio .card-top { padding:4px 16px 0; justify-content:flex-start; gap:8px; }
+.studio .card-top .drag-handle { order:-1; }
 .studio .card-select { padding:14px 22px 20px; }
 .studio .card-headline { font-size:19px; line-height:1.4; }
 .studio .card-select ul { font-size:13px; line-height:1.7; margin-top:16px; }
-.studio .card-bottom { min-height:46px; padding-left:22px; }
+.studio .card-bottom { min-height:44px; padding:2px 16px 2px 18px; }
 .studio .card-moves button,.studio .drag-handle { min-width:36px; min-height:36px; }
 .studio .writing-mode .canvas { max-width:1200px; margin:auto; }
 .studio .artifact-footer { margin-top:30px; padding:22px 0; }
@@ -128,16 +129,16 @@
 @media(max-width:760px) { .studio .material-dialog input { font-size:16px; } .studio .artifact-footer { align-items:start; } .appearance-options { width:100%; } }
 
 /* Read the deck as an ordered vertical sequence of expandable rectangles. */
-.studio .cards { grid-template-columns:minmax(0,1fr); }
+.studio .cards { grid-template-columns:minmax(0,1fr); gap:14px; }
 .studio .slide-card { min-height:0; border-radius:8px; text-align:left; }
-.slide-details summary { cursor:pointer; list-style:none; display:flex; align-items:flex-start; gap:20px; padding:14px 22px 20px; min-height:64px; }
+.slide-details summary { cursor:pointer; list-style:none; display:flex; align-items:flex-start; gap:20px; padding:4px 18px 8px; min-height:44px; }
 .slide-details summary::-webkit-details-marker { display:none; }
 .slide-details .card-headline { flex:1; text-align:left; }
 .detail-indicator { flex:none; font-size:22px; line-height:1; }
 .slide-details[open] .detail-indicator { transform:rotate(180deg); }
-.slide-support { padding:0 22px 22px; text-align:left; }
-.slide-support ul { padding-left:20px; margin:10px 0 0; font-size:14px; line-height:1.7; }
-.slide-support li { padding:3px 0; overflow-wrap:anywhere; }
+.slide-support { padding:0 18px 12px; text-align:left; }
+.slide-support ul { padding-left:20px; margin:8px 0 0; font-size:14px; line-height:1.7; }
+.slide-support li { padding:2px 0; overflow-wrap:anywhere; }
 .slide-notes { margin-top:20px; }
 .slide-notes p { margin-top:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .card-actions { display:flex; align-items:flex-start; gap:12px; }
