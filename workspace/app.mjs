@@ -1,4 +1,5 @@
 import { blankArtifact, exampleArtifact, validateArtifact, attachBrief, moveCard, reviewDraft } from './artifact.mjs';
+import { insertCard, insertionSlot } from './reorder.mjs';
 
 const $ = id => document.getElementById(id);
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,6 +17,10 @@ let config = { ready: false, model: '', provider: '' };
 let previewIndex = 0;
 let toastTimer;
 let restoringFocus = false;
+let draggedId = null;
+let dropBoundary = null;
+const expandedCards = new Set();
+let availableModels = [];
 
 try {
   const saved = JSON.parse(localStorage.getItem(key));
@@ -43,7 +48,7 @@ function checkpoint() {
 function updated() { example[format] = false; $('example-label').hidden = true; $('saved-json').hidden = true; persist(); }
 function setInput(name, value) { $(name).value = value; }
 function fitArgument() { for (const field of [$('answer'), ...$('reasons').querySelectorAll('textarea')]) { field.style.height = 'auto'; field.style.height = `${field.scrollHeight + 2}px`; } }
-function populateBrief() { const b = brief(); setInput('source', b.sourceText); setInput('audience', b.audience); setInput('question', b.question); setInput('intended-answer', b.answer); }
+function populateBrief() { const b = brief(); setInput('source', b.sourceText); setInput('audience', b.audience); setInput('question', b.question); setInput('intended-answer', b.answer); updateGenerationOptions(); }
 function updateBriefState() {
   const changed = ['sourceText', 'audience', 'question'].some(field => brief()[field] !== draft()[field]);
   $('attach-material').disabled = !changed || !!generation;
@@ -100,7 +105,12 @@ function renderCards() {
   const index = d.cards.findIndex(c => c.id === selectedId);
   $('selected-position').textContent = index < 0 ? '' : `${$('slide-editor-dialog') ? 'Selected' : 'Editing'} slide ${index + 1}`;
   $('preview').disabled = !d.cards.length;
-  $('cards').innerHTML = d.cards.map((card, i) => `<article class="slide-card ${card.id === selectedId ? 'selected' : ''}" data-card-id="${escape(card.id)}"><div class="card-top"><span>SLIDE ${String(i + 1).padStart(2, '0')}</span><button class="drag-handle" draggable="true" data-drag="${escape(card.id)}" aria-label="Drag slide ${i + 1}; use the move buttons to reorder with a keyboard" title="Drag to reorder">⠿</button></div><button class="card-select" data-select="${escape(card.id)}" aria-pressed="${card.id === selectedId}" aria-label="Edit slide ${i + 1}: ${escape(card.headline || 'Untitled slide')}"><div class="card-headline">${escape(card.headline || 'Choose this slide’s big idea')}</div>${card.bullets.length ? `<ul>${card.bullets.map(b => `<li>${escape(b.text || 'Add a supporting point')}</li>`).join('')}</ul>` : '<p class="field-hint">Add the points that support this headline.</p>'}</button><div class="card-bottom"><span>${escape(reasonLabel(card))}</span><div class="card-moves"><button data-move="up" data-id="${escape(card.id)}" ${i === 0 ? 'disabled' : ''} aria-label="Move slide ${i + 1} earlier">↑</button><button data-move="down" data-id="${escape(card.id)}" ${i === d.cards.length - 1 ? 'disabled' : ''} aria-label="Move slide ${i + 1} later">↓</button></div></div></article>`).join('') || '<div class="empty">Build your slide storyline<p>Add a slide, choose its big idea, and link its support. Or generate a first draft.</p></div>';
+  const studio = document.body.classList.contains('studio');
+  function slideDetails(card, i) {
+    const points = card.bullets.length ? `<ul>${card.bullets.map(b => `<li>${escape(b.text || 'Add a supporting point')}</li>`).join('')}</ul>` : '<p class="field-hint">Add the points that support this headline.</p>';
+    return `<article class="slide-card ${card.id === selectedId ? 'selected' : ''}" data-card-id="${escape(card.id)}"><div class="card-top"><span>SLIDE ${String(i + 1).padStart(2, '0')}</span><button class="drag-handle" draggable="true" data-drag="${escape(card.id)}" aria-label="Drag slide ${i + 1}; use the move buttons to reorder with a keyboard" title="Drag to reorder">⠿</button></div><details class="slide-details" data-expand-card="${escape(card.id)}" ${expandedCards.has(card.id) ? 'open' : ''}><summary><span class="card-headline">${escape(card.headline || 'Choose this slide’s big idea')}</span><span class="detail-indicator" aria-hidden="true">⌄</span></summary><div class="slide-support"><div class="quiet">Supporting points</div>${points}${card.notes ? `<div class="slide-notes"><div class="quiet">Speaker notes</div><p>${escape(card.notes)}</p></div>` : ''}</div></details><div class="card-bottom"><span>${escape(reasonLabel(card))}</span><div class="card-actions"><button class="card-select" data-select="${escape(card.id)}" aria-pressed="${card.id === selectedId}" aria-label="Edit slide ${i + 1}">Edit slide</button><div class="card-moves"><button data-move="up" data-id="${escape(card.id)}" ${i === 0 ? 'disabled' : ''} aria-label="Move slide ${i + 1} earlier">↑</button><button data-move="down" data-id="${escape(card.id)}" ${i === d.cards.length - 1 ? 'disabled' : ''} aria-label="Move slide ${i + 1} later">↓</button></div></div></div></article>`;
+  }
+  $('cards').innerHTML = d.cards.map((card, i) => studio ? slideDetails(card, i) : `<article class="slide-card ${card.id === selectedId ? 'selected' : ''}" data-card-id="${escape(card.id)}"><div class="card-top"><span>SLIDE ${String(i + 1).padStart(2, '0')}</span><button class="drag-handle" draggable="true" data-drag="${escape(card.id)}" aria-label="Drag slide ${i + 1}; use the move buttons to reorder with a keyboard" title="Drag to reorder">⠿</button></div><button class="card-select" data-select="${escape(card.id)}" aria-pressed="${card.id === selectedId}" aria-label="Edit slide ${i + 1}: ${escape(card.headline || 'Untitled slide')}"><div class="card-headline">${escape(card.headline || 'Choose this slide’s big idea')}</div>${card.bullets.length ? `<ul>${card.bullets.map(b => `<li>${escape(b.text || 'Add a supporting point')}</li>`).join('')}</ul>` : '<p class="field-hint">Add the points that support this headline.</p>'}</button><div class="card-bottom"><span>${escape(reasonLabel(card))}</span><div class="card-moves"><button data-move="up" data-id="${escape(card.id)}" ${i === 0 ? 'disabled' : ''} aria-label="Move slide ${i + 1} earlier">↑</button><button data-move="down" data-id="${escape(card.id)}" ${i === d.cards.length - 1 ? 'disabled' : ''} aria-label="Move slide ${i + 1} later">↓</button></div></div></article>`).join('') || '<div class="empty">Build your slide storyline<p>Add a slide, choose its big idea, and link its support. Or generate a first draft.</p></div>';
 }
 function renderInspector() {
   const active = document.activeElement;
@@ -156,6 +166,10 @@ $('add-card').addEventListener('click', () => {
   const card = { id: id(), role: hasAnswer ? 'support' : 'answer', reasonId: hasAnswer ? draft().reasons[0].id : '', headline: hasAnswer ? '' : draft().answer, bullets: [], notes: '' };
   draft().cards.push(card); selectedId = card.id; updated(); renderReasons(); renderCards(); renderInspector(); showSlideEditor(false);
 });
+$('cards').addEventListener('toggle', event => {
+  const id = event.target.dataset.expandCard;
+  if (id) { if (event.target.open) expandedCards.add(id); else expandedCards.delete(id); }
+}, true);
 $('cards').addEventListener('click', event => {
   const select = event.target.closest('[data-select]');
   if (select) { selectedId = select.dataset.select; renderCards(); renderInspector(); showSlideEditor(); return; }
@@ -165,23 +179,46 @@ $('cards').addEventListener('click', event => {
   const target = draft().cards[i + (move.dataset.move === 'up' ? -1 : 1)];
   if (target) { checkpoint(); moveCard(draft(), move.dataset.id, target.id); updated(); renderCards(); renderInspector(); const moved = $('cards').querySelector(`[data-card-id="${CSS.escape(move.dataset.id)}"]`); const nextMove = moved.querySelector(`[data-move="${move.dataset.move}"]`); (nextMove.disabled ? moved.querySelector('[data-drag]') : nextMove).focus(); notify('Slide order updated. Review the headline track.'); }
 });
+function clearDrop() {
+  $('cards').querySelector('.drop-slot')?.remove();
+  $('cards').querySelectorAll('.dragging').forEach(card => card.classList.remove('dragging'));
+  dropBoundary = null;
+}
 $('cards').addEventListener('dragstart', event => {
   const handle = event.target.closest('[data-drag]');
   if (!handle) return;
-  event.dataTransfer.setData('text/plain', handle.dataset.drag); event.dataTransfer.effectAllowed = 'move';
+  draggedId = handle.dataset.drag;
+  event.dataTransfer.setData('text/plain', draggedId); event.dataTransfer.effectAllowed = 'move';
+  handle.closest('[data-card-id]').classList.add('dragging');
 });
-$('cards').addEventListener('dragover', event => {
-  const target = event.target.closest('[data-card-id]');
-  if (target) { event.preventDefault(); document.querySelectorAll('.drop-target').forEach(c => c.classList.remove('drop-target')); target.classList.add('drop-target'); }
+function showDrop(event) {
+  if (!draggedId) return;
+  event.preventDefault(); event.dataTransfer.dropEffect = 'move';
+  const bounds = $('cards').getBoundingClientRect();
+  const cards = [...$('cards').querySelectorAll('[data-card-id]')].map(card => ({ id:card.dataset.cardId, ...card.getBoundingClientRect().toJSON() }));
+  const styles = getComputedStyle($('cards'));
+  const slot = insertionSlot(cards, { x:event.clientX, y:event.clientY }, parseFloat(styles.gap) || 20);
+  if (!slot) return;
+  dropBoundary = slot.beforeId;
+  let marker = $('cards').querySelector('.drop-slot');
+  if (!marker) { marker = document.createElement('div'); marker.className = 'drop-slot'; marker.setAttribute('aria-hidden', 'true'); $('cards').append(marker); }
+  Object.assign(marker.style, { left:`${slot.left - bounds.left}px`, top:`${slot.top - bounds.top}px`, width:`${slot.width}px`, height:`${slot.height}px` });
+}
+$('cards').addEventListener('dragover', showDrop);
+$('cards').addEventListener('dragenter', showDrop);
+$('cards').addEventListener('dragleave', event => {
+  if (!event.currentTarget.contains(event.relatedTarget)) { $('cards').querySelector('.drop-slot')?.remove(); dropBoundary = null; }
 });
-$('cards').addEventListener('dragleave', event => { if (!event.currentTarget.contains(event.relatedTarget)) document.querySelectorAll('.drop-target').forEach(c => c.classList.remove('drop-target')); });
-$('cards').addEventListener('dragend', () => document.querySelectorAll('.drop-target').forEach(c => c.classList.remove('drop-target')));
+$('cards').addEventListener('dragend', () => { clearDrop(); draggedId = null; });
 $('cards').addEventListener('drop', event => {
   event.preventDefault();
-  const target = event.target.closest('[data-card-id]');
   const source = event.dataTransfer.getData('text/plain');
-  if (target && draft().cards.some(c => c.id === source)) { checkpoint(); moveCard(draft(), source, target.dataset.cardId); updated(); renderCards(); renderInspector(); notify('Slide order updated.'); }
-  document.querySelectorAll('.drop-target').forEach(c => c.classList.remove('drop-target'));
+  const from = draft().cards.findIndex(c => c.id === source);
+  if ($('cards').querySelector('.drop-slot') && source === draggedId && from >= 0 && source !== dropBoundary && (draft().cards[from + 1]?.id || null) !== dropBoundary) {
+    checkpoint();
+    if (insertCard(draft(), source, dropBoundary)) { updated(); renderCards(); renderInspector(); notify('Slide order updated.'); }
+  }
+  clearDrop(); draggedId = null;
 });
 $('inspector-content').addEventListener('input', event => {
   const c = currentCard(); if (!c) return;
@@ -257,6 +294,39 @@ $('preview-dialog').addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft') $('previous-slide').click();
 });
 
+function updateGenerationOptions() {
+  if (!$('generation-model')) return;
+  const b = brief();
+  const mode = b.inputMode ??= b.sourceText.trim() ? 'material' : 'topic';
+  document.querySelectorAll('[data-input-mode]').forEach(button => button.setAttribute('aria-pressed', button.dataset.inputMode === mode));
+  $('source-label').textContent = mode === 'topic' ? 'What are you writing about?' : 'Paste your material';
+  $('source').placeholder = mode === 'topic' ? 'e.g. Secret Lives of Birds' : 'Paste notes, research or an existing draft…';
+  $('input-mode-hint').textContent = mode === 'topic' ? 'Get suggested angles and a structure to edit. Without research, the result is a set of ideas to verify.' : 'Build an answer-first structure from the information you provide.';
+  $('generation-model').value = b.model || config.model;
+  const selected = availableModels.find(m => m.id === $('generation-model').value);
+  $('model-name').textContent = selected?.name || (config.ready ? 'Use the connected model, or choose another from the list.' : 'Connect a model to generate. Manual editing stays available.');
+  $('research').checked = !!b.research;
+  $('research').disabled = !config.researchAvailable || !!generation;
+  $('research-hint').textContent = config.researchAvailable ? 'Find sources to support the structure. Adds a research step and provider charges.' : 'Internet research is available with an OpenRouter connection.';
+  if ($('chosen-direction')) { $('chosen-direction').hidden = !b.direction; $('chosen-direction').textContent = b.direction ? `Selected angle: ${b.direction}` : ''; }
+}
+document.querySelectorAll('[data-input-mode]').forEach(button => button.addEventListener('click', () => {
+  const b = brief(); b.inputMode = button.dataset.inputMode; delete b.direction;
+  if (b.inputMode === 'topic') { if (b.question === draft().question) b.question = ''; if (b.audience === draft().audience) b.audience = ''; }
+  populateBrief(); persist();
+}));
+$('model').addEventListener('change', () => { if ($('generation-model')) { brief().model = $('model').value; updateGenerationOptions(); persist(); } });
+$('generation-model')?.addEventListener('input', () => {
+  brief().model = $('generation-model').value; $('model').value = brief().model;
+  $('model-name').textContent = availableModels.find(m => m.id === brief().model)?.name || 'Use a model ID supported by your provider.'; persist();
+});
+$('generation-model')?.addEventListener('change', () => {
+  const value = $('generation-model').value;
+  brief().model = availableModels.find(m => m.name === value)?.id || value;
+  $('model').value = brief().model; updateGenerationOptions(); persist();
+});
+$('research')?.addEventListener('change', () => { brief().research = $('research').checked; persist(); });
+$('source').addEventListener('input', () => { delete brief().direction; if ($('chosen-direction')) $('chosen-direction').hidden = true; });
 $('connection').addEventListener('click', () => {
   $('connection-description').textContent = config.ready ? `Configured for ${config.provider}. Credentials stay on the local server. A successful draft confirms provider access.` : 'No connected model is configured. You can edit and export drafts now, or configure the server to generate drafts.';
   $('connection-dialog').showModal();
@@ -266,13 +336,18 @@ async function connect() {
   catch { config = { ready: false, model: '', provider: '' }; }
   $('connection-label').textContent = config.ready ? 'Model configured' : 'Connect model';
   $('connection').classList.toggle('ready', config.ready); $('model').value = config.model;
+  if ($('generation-model')) {
+    try { const response = await fetch('/api/models'); if (!response.ok) throw Error(); availableModels = (await response.json()).models; } catch { availableModels = []; }
+    $('available-models').innerHTML = availableModels.map(m => `<option value="${escape(m.id)}" label="${escape(m.name)}"></option>`).join('');
+    updateGenerationOptions();
+  }
 }
 function generationState(active) {
-  $('generate').disabled = active; $('generate').textContent = active ? 'Building the argument…' : 'Generate draft ↗';
+  $('generate').disabled = active; $('generate').textContent = active ? 'Building the argument…' : ($('generation-model') ? 'Suggest structure ↗' : 'Generate draft ↗');
   $('cancel-generation').hidden = !active;
-  document.querySelectorAll('[data-format],#source,#audience,#question,#intended-answer,#blank,#example,#import,#attach-material').forEach(el => el.disabled = active);
-  updateBriefState();
-  $('generation-status').textContent = active ? 'The model is reading your material and organizing the draft. You can cancel while it works.' : 'Only Generate draft sends this material to the connected model.';
+  document.querySelectorAll('[data-format],#source,#audience,#question,#intended-answer,#blank,#example,#import,#attach-material,#generation-model,[data-input-mode]' ).forEach(el => el.disabled = active);
+  updateBriefState(); updateGenerationOptions();
+  $('generation-status').textContent = active ? (brief().research ? 'Researching sources and building the structure. You can cancel while it works.' : 'The model is proposing a structure. You can cancel while it works.') : ($('generation-model') ? 'Your input goes to the selected model when you generate.' : 'Only Generate draft sends this material to the connected model.');
 }
 $('attach-material').addEventListener('click', () => {
   try {
@@ -283,19 +358,24 @@ $('attach-material').addEventListener('click', () => {
 $('generate').addEventListener('click', async () => {
   $('generation-error').hidden = true;
   const b = brief();
-  if (!b.sourceText.trim() || !b.question.trim()) { $('generation-error').textContent = 'Add source material and the audience’s question, then generate a draft.'; $('generation-error').hidden = false; return; }
+  if (!b.sourceText.trim() || (!$('generation-model') && !b.question.trim())) { $('generation-error').textContent = ($('generation-model') ? 'Enter a topic or paste material, then generate.' : 'Add source material and the audience’s question, then generate a draft.'); $('generation-error').hidden = false; return; }
   if (!config.ready) { $('connection').click(); return; }
   generation = new AbortController(); const controller = generation; const requestedFormat = format;
+  const request = { ...b, format: requestedFormat, model: $('generation-model')?.value || $('model').value || config.model, ...($('generation-model') ? { inputMode:b.inputMode || (b.sourceText.trim() ? 'material' : 'topic'), research:!!b.research } : {}) };
   generationState(true);
   try {
-    const response = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal, body: JSON.stringify({ ...b, format: requestedFormat, model: $('model').value || config.model }) });
+    const response = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal, body: JSON.stringify(request) });
     const result = await response.json(); if (!response.ok) throw Error(result.error || 'Draft generation failed. Try again.');
     pendingDraft = validateArtifact(result.draft);
+    if ($('generated-evidence-status')) { $('generated-evidence-status').hidden = !result.proposalOnly; $('generated-evidence-status').textContent = 'Topic proposal · No factual sources. Treat the main idea and supporting points as hypotheses to verify, even if the model phrases them as facts.'; }
     $('generated-model').textContent = `Generated with ${result.model}. Ready for your review.`;
     $('generated-title').textContent = pendingDraft.title; $('generated-answer').textContent = pendingDraft.answer;
     $('generated-reasons').innerHTML = pendingDraft.reasons.map(r => `<li>${escape(r.claim)}</li>`).join('');
     $('generated-count').textContent = requestedFormat === 'presentation' ? `${pendingDraft.cards.length} slides · ${pendingDraft.reasons.length} supporting reasons` : `${pendingDraft.prose.trim().split(/\s+/).length} words · ${pendingDraft.reasons.length} supporting reasons`;
     renderGeneratedContent();
+    if ($('generated-angles')) $('generated-angles').innerHTML = !b.answer.trim() && result.recommendations?.length ? `<details><summary>Other angles to explore</summary><p class="field-hint">Choose an angle to generate a different structure.</p>${result.recommendations.map((angle, i) => `<button class="angle-choice" data-angle="${i}">${escape(angle)}</button>`).join('')}</details>` : '';
+    if ($('generated-sources')) $('generated-sources').innerHTML = result.sources?.length ? `<details><summary>Internet sources · ${result.sources.length}</summary><ul>${result.sources.map(source => `<li><a href="${escape(source.url)}" target="_blank" rel="noopener">${escape(source.title)}</a></li>`).join('')}</ul><p class="field-hint">Retrieved excerpts and source URLs are included in this draft’s JSON. Check the original pages before relying on a claim.</p></details>` : '';
+    $('generated-angles')?.querySelectorAll('[data-angle]').forEach(button => button.addEventListener('click', () => { brief().direction = result.recommendations[Number(button.dataset.angle)]; persist(); $('draft-dialog').close(); if ($('material-dialog') && !$('material-dialog').open) $('material-dialog').showModal(); $('generate').click(); }));
     $('draft-dialog').showModal();
   } catch (error) {
     if (error.name === 'AbortError') notify('Generation cancelled. Your current draft is unchanged.');

@@ -49,3 +49,13 @@ paletteControl.addEventListener('change', () => {
   history.replaceState(null, '', url);
 });
 window.addEventListener('popstate', () => applyPalette(new URL(location.href).searchParams.get('palette')));
+
+// Keep an active generation reachable after its panel is closed.
+const generateControl = document.getElementById('generate');
+function generationNavigation() {
+  document.querySelectorAll('[data-open-material]').forEach(button => {
+    button.textContent = generateControl.disabled ? 'View generation…' : 'Generate structure';
+  });
+}
+new MutationObserver(generationNavigation).observe(generateControl, { attributes:true, attributeFilter:['disabled'] });
+generationNavigation();

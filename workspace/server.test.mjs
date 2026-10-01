@@ -53,7 +53,7 @@ test('HTTP config does not expose the key; foreign origins and hostnames cannot 
   const base = `http://127.0.0.1:${server.address().port}`;
   const metadata = await (await fetch(`${base}/api/config`)).text();
   assert.ok(!metadata.includes(config.apiKey));
-  assert.deepEqual(JSON.parse(metadata), { ready: true, model: config.model, provider: 'provider.example' });
+  assert.deepEqual(JSON.parse(metadata), { ready: true, model: config.model, provider: 'provider.example', researchAvailable: false });
   for (const origin of ['https://foreign.example', undefined]) {
     const response = await fetch(`${base}/api/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(origin ? { Origin: origin } : {}) }, body: JSON.stringify(input) });
     assert.equal(response.status, 403);

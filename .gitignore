@@ -7,3 +7,10 @@ node_modules/
 # build-loop runtime state (local only)
 .build-loop/
 .pyramid-workspace/
+
+# IBR browser runtime; keep reviewed design artifacts tracked
+.ibr/browser-profile*/
+.ibr/browser-profile.ibr-lock
+.ibr/browser-server*
+.ibr/operations.json
+.ibr/sessions/
