@@ -1,0 +1,362 @@
+{
+  "ink": {
+    "name": "Ink & paper",
+    "description": "Charcoal ink on warm paper. Quiet and editorial.",
+    "modes": {
+      "light": {
+        "params": {
+          "anchor_hue": 260,
+          "accent_hue_delta": 0,
+          "neutral_hue_delta": 180,
+          "accent_chroma": 0.025,
+          "neutral_chroma": 0.01,
+          "on_surface_contrast": 12,
+          "muted_contrast": 8,
+          "accent_contrast": 8,
+          "on_accent_prefer": "light",
+          "surface_L": 0.975
+        },
+        "tokens": {
+          "bg": "#faf6ef",
+          "surface": "#fffdfa",
+          "panel": "#faf6ef",
+          "text": "#383530",
+          "muted": "#534f4a",
+          "accent": "#48505e",
+          "accent-text": "#444c5a",
+          "on-accent": "#ffffff",
+          "accent-hover": "#48505e",
+          "line": "#cecac3",
+          "tint": "#faf6ef",
+          "selected": "#faf6ef"
+        },
+        "contrast": {
+          "body_on_canvas": 11.333,
+          "body_on_card": 12.024,
+          "muted_on_canvas": 7.541,
+          "muted_on_card": 8.001,
+          "button_label": 8.125,
+          "accent_text_on_card": 8.521,
+          "accent_text_on_canvas": 8.031
+        }
+      },
+      "dark": {
+        "params": {
+          "anchor_hue": 260,
+          "accent_hue_delta": 0,
+          "neutral_hue_delta": 180,
+          "accent_chroma": 0.025,
+          "neutral_chroma": 0.01,
+          "on_surface_contrast": 12,
+          "muted_contrast": 8,
+          "accent_contrast": 8,
+          "on_accent_prefer": "light",
+          "surface_L": 0.17
+        },
+        "tokens": {
+          "bg": "#120f0b",
+          "surface": "#1e1d1a",
+          "panel": "#120f0b",
+          "text": "#ded9d3",
+          "muted": "#b6b3ac",
+          "accent": "#6e7785",
+          "accent-text": "#aab4c3",
+          "on-accent": "#ffffff",
+          "accent-hover": "#6e7785",
+          "line": "#534f4a",
+          "tint": "#120f0b",
+          "selected": "#120f0b"
+        },
+        "contrast": {
+          "body_on_canvas": 13.624,
+          "body_on_card": 12.017,
+          "muted_on_canvas": 9.13,
+          "muted_on_card": 8.053,
+          "button_label": 4.525,
+          "accent_text_on_card": 8.047,
+          "accent_text_on_canvas": 9.124
+        }
+      }
+    },
+    "rail": {
+      "rail-bg": "#48505e",
+      "rail-text": "#ffffff",
+      "rail-muted": "#fffdfa",
+      "rail-selected": "#faf6ef",
+      "rail-selected-text": "#383530",
+      "rail-hover": "#48505e",
+      "rail-line": "#fffdfa"
+    },
+    "railMutedContrast": 8.002101489322614
+  },
+  "plum": {
+    "name": "Plum",
+    "description": "Deep plum with pale lilac. Literary and expressive.",
+    "modes": {
+      "light": {
+        "params": {
+          "anchor_hue": 325,
+          "accent_hue_delta": 0,
+          "neutral_hue_delta": 0,
+          "accent_chroma": 0.085,
+          "neutral_chroma": 0.01,
+          "on_surface_contrast": 12,
+          "muted_contrast": 8,
+          "accent_contrast": 8,
+          "on_accent_prefer": "light",
+          "surface_L": 0.975
+        },
+        "tokens": {
+          "bg": "#faf5fb",
+          "surface": "#fffcff",
+          "panel": "#faf5fb",
+          "text": "#383438",
+          "muted": "#524e53",
+          "accent": "#69416c",
+          "accent-text": "#663d68",
+          "on-accent": "#ffffff",
+          "accent-hover": "#69416c",
+          "line": "#cec8ce",
+          "tint": "#faf5fb",
+          "selected": "#faf5fb"
+        },
+        "contrast": {
+          "body_on_canvas": 11.372,
+          "body_on_card": 12.013,
+          "muted_on_canvas": 7.585,
+          "muted_on_card": 8.013,
+          "button_label": 8.161,
+          "accent_text_on_card": 8.477,
+          "accent_text_on_canvas": 8.025
+        }
+      },
+      "dark": {
+        "params": {
+          "anchor_hue": 325,
+          "accent_hue_delta": 0,
+          "neutral_hue_delta": 0,
+          "accent_chroma": 0.085,
+          "neutral_chroma": 0.01,
+          "on_surface_contrast": 12,
+          "muted_contrast": 8,
+          "accent_contrast": 8,
+          "on_accent_prefer": "light",
+          "surface_L": 0.17
+        },
+        "tokens": {
+          "bg": "#120e12",
+          "surface": "#1e1c1e",
+          "panel": "#120e12",
+          "text": "#ddd8dd",
+          "muted": "#b6b1b6",
+          "accent": "#936896",
+          "accent-text": "#d2a3d4",
+          "on-accent": "#ffffff",
+          "accent-hover": "#936896",
+          "line": "#534e53",
+          "tint": "#120e12",
+          "selected": "#120e12"
+        },
+        "contrast": {
+          "body_on_canvas": 13.616,
+          "body_on_card": 12.049,
+          "muted_on_canvas": 9.071,
+          "muted_on_card": 8.027,
+          "button_label": 4.505,
+          "accent_text_on_card": 8.008,
+          "accent_text_on_canvas": 9.05
+        }
+      }
+    },
+    "rail": {
+      "rail-bg": "#69416c",
+      "rail-text": "#ffffff",
+      "rail-muted": "#fffcff",
+      "rail-selected": "#faf5fb",
+      "rail-selected-text": "#383438",
+      "rail-hover": "#69416c",
+      "rail-line": "#fffcff"
+    },
+    "railMutedContrast": 8.013082078069084
+  },
+  "terracotta": {
+    "name": "Terracotta",
+    "description": "Clay-colored accents on warm ivory. Handmade and inviting.",
+    "modes": {
+      "light": {
+        "params": {
+          "anchor_hue": 45,
+          "accent_hue_delta": 0,
+          "neutral_hue_delta": 20,
+          "accent_chroma": 0.075,
+          "neutral_chroma": 0.01,
+          "on_surface_contrast": 12,
+          "muted_contrast": 8,
+          "accent_contrast": 8,
+          "on_accent_prefer": "light",
+          "surface_L": 0.975
+        },
+        "tokens": {
+          "bg": "#fcf6f0",
+          "surface": "#fffdfb",
+          "panel": "#fcf6f0",
+          "text": "#393430",
+          "muted": "#544e4a",
+          "accent": "#74432d",
+          "accent-text": "#6f402a",
+          "on-accent": "#ffffff",
+          "accent-hover": "#74432d",
+          "line": "#cfc9c4",
+          "tint": "#fcf6f0",
+          "selected": "#fcf6f0"
+        },
+        "contrast": {
+          "body_on_canvas": 11.465,
+          "body_on_card": 12.118,
+          "muted_on_canvas": 7.632,
+          "muted_on_card": 8.066,
+          "button_label": 8.129,
+          "accent_text_on_card": 8.472,
+          "accent_text_on_canvas": 8.016
+        }
+      },
+      "dark": {
+        "params": {
+          "anchor_hue": 45,
+          "accent_hue_delta": 0,
+          "neutral_hue_delta": 20,
+          "accent_chroma": 0.075,
+          "neutral_chroma": 0.01,
+          "on_surface_contrast": 12,
+          "muted_contrast": 8,
+          "accent_contrast": 8,
+          "on_accent_prefer": "light",
+          "surface_L": 0.17
+        },
+        "tokens": {
+          "bg": "#130f0b",
+          "surface": "#1f1c1a",
+          "panel": "#130f0b",
+          "text": "#dfd8d3",
+          "muted": "#b7b2ac",
+          "accent": "#9d6952",
+          "accent-text": "#dea68d",
+          "on-accent": "#ffffff",
+          "accent-hover": "#9d6952",
+          "line": "#544f4a",
+          "tint": "#130f0b",
+          "selected": "#130f0b"
+        },
+        "contrast": {
+          "body_on_canvas": 13.535,
+          "body_on_card": 12.024,
+          "muted_on_canvas": 9.063,
+          "muted_on_card": 8.051,
+          "button_label": 4.589,
+          "accent_text_on_card": 8.025,
+          "accent_text_on_canvas": 9.034
+        }
+      }
+    },
+    "rail": {
+      "rail-bg": "#74432d",
+      "rail-text": "#ffffff",
+      "rail-muted": "#fffdfa",
+      "rail-selected": "#fcf6f0",
+      "rail-selected-text": "#393430",
+      "rail-hover": "#74432d",
+      "rail-line": "#fffdfa"
+    },
+    "railMutedContrast": 8.006076339714939
+  },
+  "indigo": {
+    "name": "Indigo",
+    "description": "Inky blue with cool paper. A modern creative studio.",
+    "modes": {
+      "light": {
+        "params": {
+          "anchor_hue": 275,
+          "accent_hue_delta": 0,
+          "neutral_hue_delta": 0,
+          "accent_chroma": 0.095,
+          "neutral_chroma": 0.01,
+          "on_surface_contrast": 12,
+          "muted_contrast": 8,
+          "accent_contrast": 8,
+          "on_accent_prefer": "light",
+          "surface_L": 0.975
+        },
+        "tokens": {
+          "bg": "#f5f6fe",
+          "surface": "#fdfdff",
+          "panel": "#f5f6fe",
+          "text": "#34353b",
+          "muted": "#4e4f55",
+          "accent": "#424b85",
+          "accent-text": "#3f4781",
+          "on-accent": "#ffffff",
+          "accent-hover": "#424b85",
+          "line": "#c8cad1",
+          "tint": "#f5f6fe",
+          "selected": "#f5f6fe"
+        },
+        "contrast": {
+          "body_on_canvas": 11.345,
+          "body_on_card": 12.029,
+          "muted_on_canvas": 7.576,
+          "muted_on_card": 8.032,
+          "button_label": 8.15,
+          "accent_text_on_card": 8.508,
+          "accent_text_on_canvas": 8.024
+        }
+      },
+      "dark": {
+        "params": {
+          "anchor_hue": 275,
+          "accent_hue_delta": 0,
+          "neutral_hue_delta": 0,
+          "accent_chroma": 0.095,
+          "neutral_chroma": 0.01,
+          "on_surface_contrast": 12,
+          "muted_contrast": 8,
+          "accent_contrast": 8,
+          "on_accent_prefer": "light",
+          "surface_L": 0.17
+        },
+        "tokens": {
+          "bg": "#0e0f14",
+          "surface": "#1c1d20",
+          "panel": "#0e0f14",
+          "text": "#d8dae1",
+          "muted": "#b1b3b9",
+          "accent": "#6772af",
+          "accent-text": "#a2b0f1",
+          "on-accent": "#ffffff",
+          "accent-hover": "#6772af",
+          "line": "#4e4f55",
+          "tint": "#0e0f14",
+          "selected": "#0e0f14"
+        },
+        "contrast": {
+          "body_on_canvas": 13.705,
+          "body_on_card": 12.067,
+          "muted_on_canvas": 9.131,
+          "muted_on_card": 8.04,
+          "button_label": 4.563,
+          "accent_text_on_card": 8.039,
+          "accent_text_on_canvas": 9.13
+        }
+      }
+    },
+    "rail": {
+      "rail-bg": "#424b85",
+      "rail-text": "#ffffff",
+      "rail-muted": "#fcfdff",
+      "rail-selected": "#f5f6fe",
+      "rail-selected-text": "#34353b",
+      "rail-hover": "#424b85",
+      "rail-line": "#fcfdff"
+    },
+    "railMutedContrast": 8.007383411301971
+  }
+}
