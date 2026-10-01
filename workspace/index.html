@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Pyramid — Writing workspace</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232c6954' d='M16 3 30 28H2z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#canvas">Skip to your draft</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Pyramid workspace home"><span class="brand-mark" aria-hidden="true">△</span> pyramid<span class="brand-detail">writing workspace</span></a>
+    <div class="top-actions"><span id="save-status" class="quiet" role="status">Saved in this browser</span><button id="theme" class="subtle" aria-label="Change color theme">System theme</button><button id="connection" class="connection"><span class="status-dot" aria-hidden="true"></span><span id="connection-label">Checking model</span></button></div>
+  </header>
+  <nav class="formatbar" aria-label="Writing format">
+    <div class="formats"><button data-format="short-form" aria-pressed="false">Short-form <span>Email · memo</span></button><button data-format="long-form" aria-pressed="false">Long-form <span>Report · brief</span></button><button data-format="presentation" aria-pressed="true">Presentation <span>Slide storyline</span></button></div>
+    <span class="format-note">One answer. A clear line of support.</span>
+  </nav>
+  <main class="workbench">
+    <details class="source-panel panel" open>
+      <summary>01 <span>Start with your material</span></summary>
+      <div class="panel-content">
+        <p class="panel-intro">Paste what you know. Give the draft a question to answer.</p>
+        <label for="source">Source material</label><textarea id="source" rows="10" placeholder="Paste notes, research, an existing draft, or a few rough ideas…"></textarea>
+        <p class="field-hint">Source excerpts stay attached to the supporting points.</p>
+        <label for="audience">Who is this for?</label><input id="audience" placeholder="e.g. Product leadership">
+        <label for="question">What must they understand or decide?</label><textarea id="question" rows="3" placeholder="e.g. Which approach should we choose?"></textarea>
+        <details class="brief-options"><summary>Already have an answer?</summary><label for="intended-answer">Your intended answer <span class="quiet">(optional)</span></label><textarea id="intended-answer" rows="3" placeholder="State the recommendation or finding to preserve."></textarea></details>
+        <button id="generate" class="primary wide">Generate draft <span aria-hidden="true">↗</span></button><button id="cancel-generation" class="wide" hidden>Cancel generation</button>
+        <p id="generation-status" class="field-hint" role="status">Only Generate draft sends this material to the connected model.</p>
+        <p id="generation-error" class="error" role="alert" hidden></p>
+        <div class="source-tools"><button id="example" class="subtle">Load example</button><button id="blank" class="subtle">Start blank</button></div>
+        <div class="tip"><span class="eyebrow">A useful starting point</span><p>The big idea answers the audience’s question. Each supporting reason answers “Why?” or “How?”</p></div>
+      </div>
+    </details>
+    <section id="canvas" class="canvas" tabindex="-1">
+      <div class="canvas-heading"><div><div class="eyebrow" id="artifact-label">YOUR PRESENTATION</div><h1 id="workspace-heading">Build the argument</h1></div><div class="canvas-actions"><button id="undo" class="subtle" disabled>Undo edit</button><button id="preview">Preview deck <span aria-hidden="true">↗</span></button></div></div>
+      <div class="document-title-row"><input id="title" aria-label="Draft title" placeholder="Give your draft a title"><span id="example-label" class="quiet">Example content</span></div>
+      <div class="answer-card"><div class="answer-caption"><label for="answer">THE MAIN ANSWER</label><span>The idea everything supports</span></div><textarea id="answer" rows="2" placeholder="What is the one thing your audience should take away?"></textarea></div>
+      <div class="section-label"><div><h2>Supporting reasons</h2><p>Distinct claims that explain your answer.</p></div><button id="add-reason" class="subtle">Add reason +</button></div>
+      <div id="reasons" class="reason-grid" role="group" aria-label="Supporting reason claims"></div>
+      <div class="order-row"><label for="order">Arrange the argument by</label><select id="order"><option value="structural">Parts of a whole</option><option value="comparative">An explicit priority</option><option value="chronological">Time or steps</option><option value="deductive">A chain of reasoning</option></select></div>
+      <section id="slides-area" aria-label="Slide storyline"><div class="section-label"><div><h2>Your slide storyline <span id="card-count" class="quiet"></span></h2><p>Read the headlines in order. Do they tell the story?</p></div><button id="add-card">Add slide +</button></div><div class="card-help"><span>Drag the handle to reorder · Select a card to edit</span><span id="selected-position"></span></div><div id="cards" class="cards"></div></section>
+      <div id="writing-area" hidden><div class="section-label"><div><h2>Your draft</h2><p id="writing-hint">Start with the answer, then develop its support.</p></div><span id="word-count" class="quiet"></span></div><textarea id="prose" class="prose" aria-label="Draft body" rows="18" placeholder="Generate a draft from your material, or write your answer and supporting points here…"></textarea></div>
+      <details class="review-panel"><summary><span>Review the structure</span><span id="review-count" class="quiet"></span></summary><ul id="review-notes"></ul><p class="field-hint">These prompts check missing pieces and order. They do not certify facts or the logic of your argument.</p></details>
+      <footer class="artifact-footer"><span>Editable by you. Readable by AI.</span><div><button id="import" class="subtle">Import JSON</button><button id="view-json" class="subtle">View JSON</button><button id="export" class="primary">Save JSON ↓</button></div><a id="saved-json" hidden download>Download saved JSON</a><input type="file" id="import-file" accept=".json,application/json" hidden></footer>
+    </section>
+    <details class="inspector panel" open>
+      <summary>02 <span>Shape this slide</span></summary>
+      <div class="panel-content" id="inspector-content"></div>
+    </details>
+  </main>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="preview-dialog" class="preview-dialog"><div class="dialog-header"><h2>Presentation preview</h2><button data-close="preview-dialog" aria-label="Close presentation preview">Close preview ×</button></div><div id="preview-slide" class="preview-slide"></div><div class="preview-nav"><button id="previous-slide">← Previous</button><span id="preview-position"></span><button id="next-slide">Next →</button></div></dialog>
+  <dialog id="json-dialog"><div class="dialog-header"><h2>AI-readable draft</h2><button data-close="json-dialog">Close JSON ×</button></div><p>The full argument, slide order, and original source material travel together.</p><pre id="json-output" tabindex="0"></pre></dialog>
+  <dialog id="connection-dialog"><div class="dialog-header"><h2>Model connection</h2><button data-close="connection-dialog">Close connection ×</button></div><p id="connection-description"></p><label for="model">Model ID</label><input id="model" placeholder="Enter a model available to your provider"><p class="field-hint">Use a model that supports JSON Schema output. This setting applies to your next draft.</p><details><summary>Configure the local server</summary><p>Set PYRAMID_API_KEY, PYRAMID_API_BASE, and PYRAMID_MODEL before starting the workspace. OPENROUTER_API_KEY or OPENAI_API_KEY also works. The API key stays on the server.</p><pre>npm run workspace</pre></details><button data-close="connection-dialog" class="primary">Save model</button></dialog>
+  <dialog id="draft-dialog"><div class="dialog-header"><h2>Review your generated draft</h2><button data-close="draft-dialog">Keep current ×</button></div><p class="quiet" id="generated-model"></p><h3 id="generated-title"></h3><p id="generated-answer"></p><ul id="generated-reasons"></ul><p id="generated-count" class="field-hint"></p><p class="field-hint">Review the proposed claims and their source excerpts. Applying this draft replaces the current format’s draft; Undo restores it.</p><button id="apply-draft" class="primary">Use this draft</button></dialog>
+  <noscript>This editor needs JavaScript for editing and JSON export.</noscript>
+</body>
+</html>

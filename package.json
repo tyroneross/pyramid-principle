@@ -3,6 +3,13 @@
   "version": "0.1.3",
   "description": "Memos that bury the answer stall decisions. This plugin applies Minto's Pyramid Principle (answer first, MECE support) with a separate source-integrity check on every fact and number.",
   "license": "Apache-2.0",
+  "scripts": {
+    "workspace": "node workspace/server.mjs",
+    "test": "node --test workspace/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "author": {
     "name": "Tyrone Ross, Jr",
     "email": "46267523+tyroneross@users.noreply.github.com"
@@ -33,6 +40,7 @@
     ".codex-plugin/",
     "skills/",
     "docs/",
+    "workspace/",
     "README.md",
     "LICENSE"
   ],

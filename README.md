@@ -23,7 +23,36 @@ This plugin packages Barbara Minto's Pyramid Principle and an optional source-in
 | `pyramid-presentation` | Deck storyline, slide headline hierarchy, data stories | "structure a deck", "slide flow", "ghost deck" |
 | `pyramid-audit` | Diagnostic critique of existing content against pyramid rules | "audit this", "review for structural clarity", "is this well-structured?" |
 
-## Composition
+## Open the writing workspace
+
+The plugin includes a local HTML editor with three modes: short-form writing, long-form writing, and presentation storylines. Presentations show the main answer, supporting reasons, and rectangular slide cards. Select a card to edit its big idea, supporting points, source excerpts, and speaker notes. Drag its handle or use the move buttons to reorder. Preview the deck, save the full argument as JSON, or import an AI-revised JSON file.
+
+With Node 22 or later, run from the package root:
+
+```sh
+npm run workspace
+```
+
+Open the printed address, normally [http://127.0.0.1:4318](http://127.0.0.1:4318). No dependency installation is required. The initial presentation is labeled example content; Start blank creates your own artifact. Each mode saves separately in this browser. Save JSON writes a portable file into `.pyramid-workspace/exports/` and shows a download link; it includes your original source text. That local export directory is Git-ignored. Browser storage can be cleared by browser settings.
+
+To generate drafts, configure a provider before starting the server. Existing `OPENROUTER_API_KEY` or `OPENAI_API_KEY` environment variables are recognized. OpenRouter is selected when its key is present and no OpenAI key or custom base is set. You can explicitly choose a provider with:
+
+```sh
+# Set PYRAMID_API_KEY in your shell; keep its value out of repository files.
+export PYRAMID_API_BASE=https://openrouter.ai/api/v1
+export PYRAMID_MODEL=openai/gpt-6-sol
+npm run workspace
+```
+
+For OpenAI, use `https://api.openai.com/v1` and an available OpenAI model ID. For a local compatible model server, set its loopback `/v1` endpoint. The model must support JSON Schema output. `PYRAMID_PORT` changes the local port. The Model connection button lets you change the model ID for the next draft; endpoint and credentials remain server configuration.
+
+Only clicking Generate draft sends source material to the configured provider. The server loads the core and selected format skill, requests structured JSON, checks schema and source excerpts, then shows a review step. It never sends its API key to the browser. Model calls use your provider account and billing. Cancelling ends the local request; the provider may already have processed part of it.
+
+Source excerpts provide traceability to supplied text. They do not establish external truth, entailment, causation, or source-integrity approval. The structural review prompts check missing pieces and slide order; the author still reviews facts and logic before sharing. The workspace builds editable slide storylines and a preview, not PowerPoint files.
+
+The versioned AI handoff contract lives in [workspace/artifact.mjs](workspace/artifact.mjs) and [the workspace reference](skills/pyramid-presentation/references/workspace.md). Run `npm test` for artifact and local API tests. The provider integration uses the documented [Chat Completions structured-output format](https://developers.openai.com/api/docs/guides/structured-outputs) and [OpenRouter structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs).
+
+## Compose the writing skills
 
 The plugin keeps claim integrity separate from communication structure:
 

@@ -1,0 +1,277 @@
+import { blankArtifact, exampleArtifact, validateArtifact, moveCard, reviewDraft } from './artifact.mjs';
+
+const $ = id => document.getElementById(id);
+const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const id = () => crypto.randomUUID();
+const key = 'pyramid-workspace-v1';
+let format = 'presentation';
+let drafts = { presentation: exampleArtifact(), 'short-form': blankArtifact('short-form'), 'long-form': blankArtifact('long-form') };
+let briefs = {};
+let example = { presentation: true };
+let selectedId = drafts.presentation.cards[0].id;
+let history = [];
+let pendingDraft = null;
+let generation = null;
+let config = { ready: false, model: '', provider: '' };
+let previewIndex = 0;
+let toastTimer;
+
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved) {
+    for (const name of Object.keys(drafts)) if (saved.drafts?.[name]) drafts[name] = validateArtifact(saved.drafts[name]);
+    briefs = saved.briefs || {};
+    example = saved.example || {};
+    selectedId = drafts.presentation.cards[0]?.id;
+  }
+} catch { $('save-status').textContent = 'Saved draft could not load'; }
+
+function draft() { return drafts[format]; }
+function brief() { return briefs[format] ||= { sourceText: draft().sourceText, audience: draft().audience, question: draft().question, answer: '' }; }
+function notify(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 5500); }
+function persist() {
+  try { localStorage.setItem(key, JSON.stringify({ drafts, briefs, example })); $('save-status').textContent = 'Saved in this browser'; }
+  catch { $('save-status').textContent = 'Browser save unavailable — export JSON'; }
+  updateReview();
+}
+function checkpoint() {
+  const value = JSON.stringify({ drafts, briefs, example, selectedId });
+  if (history.at(-1) !== value) history.push(value);
+  $('undo').disabled = !history.length;
+}
+function updated() { example[format] = false; $('example-label').hidden = true; $('saved-json').hidden = true; persist(); }
+function setInput(name, value) { $(name).value = value; }
+function fitArgument() { for (const field of [$('answer'), ...$('reasons').querySelectorAll('textarea')]) { field.style.height = 'auto'; field.style.height = `${field.scrollHeight + 2}px`; } }
+function populateBrief() { const b = brief(); setInput('source', b.sourceText); setInput('audience', b.audience); setInput('question', b.question); setInput('intended-answer', b.answer); }
+function currentCard() { return draft().cards.find(c => c.id === selectedId); }
+function render() {
+  const d = draft();
+  if (!currentCard()) selectedId = d.cards[0]?.id;
+  document.querySelectorAll('[data-format]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.format === format)));
+  const presentation = format === 'presentation';
+  document.querySelector('.workbench').classList.toggle('writing-mode', !presentation);
+  $('saved-json').hidden = true;
+  $('artifact-label').textContent = `YOUR ${presentation ? 'PRESENTATION' : format === 'short-form' ? 'SHORT WRITING' : 'DOCUMENT'}`;
+  $('workspace-heading').textContent = presentation ? 'Build the argument' : format === 'short-form' ? 'Get to the point' : 'Develop the argument';
+  $('slides-area').hidden = !presentation;
+  $('writing-area').hidden = presentation;
+  $('preview').hidden = !presentation;
+  $('preview').disabled = !d.cards.length;
+  document.querySelector('.inspector').hidden = !presentation;
+  $('example-label').hidden = !example[format];
+  setInput('title', d.title); setInput('answer', d.answer); setInput('order', d.order); setInput('prose', d.prose);
+  $('writing-hint').textContent = format === 'short-form' ? 'Lead with the answer. Include only the support your reader needs.' : 'Open each section with its claim, then develop the supporting evidence.';
+  $('word-count').textContent = `${d.prose.trim() ? d.prose.trim().split(/\s+/).length : 0} words`;
+  populateBrief(); renderReasons(); renderCards(); renderInspector(); updateReview(); fitArgument();
+}
+function renderReasons() {
+  const d = draft();
+  $('reasons').innerHTML = d.reasons.map((reason, i) => `<div class="reason"><div class="reason-top"><span>REASON ${i + 1}</span><button data-delete-reason="${escape(reason.id)}" aria-label="Delete reason ${i + 1}" title="Delete reason">×</button></div><textarea aria-label="Supporting reason ${i + 1}" data-reason="${escape(reason.id)}" rows="3" placeholder="State a distinct reason…">${escape(reason.claim)}</textarea><div class="reason-foot">${d.cards.filter(c => c.reasonId === reason.id).length} ${format === 'presentation' ? 'linked slides' : 'linked sections'}</div></div>`).join('') || '<div class="empty">What supports your answer?<p>Add a reason, or generate a draft from your material.</p></div>';
+}
+function reasonLabel(card) {
+  if (card.role !== 'support') return ({ answer: 'Main answer', context: 'Necessary context', closing: 'Closing' })[card.role];
+  const index = draft().reasons.findIndex(r => r.id === card.reasonId);
+  return index < 0 ? 'Choose a supporting reason' : `Supports reason ${index + 1}`;
+}
+function renderCards() {
+  const d = draft();
+  $('card-count').textContent = `· ${d.cards.length}`;
+  const index = d.cards.findIndex(c => c.id === selectedId);
+  $('selected-position').textContent = index < 0 ? '' : `Editing slide ${index + 1}`;
+  $('preview').disabled = !d.cards.length;
+  $('cards').innerHTML = d.cards.map((card, i) => `<article class="slide-card ${card.id === selectedId ? 'selected' : ''}" data-card-id="${escape(card.id)}"><div class="card-top"><span>SLIDE ${String(i + 1).padStart(2, '0')}</span><button class="drag-handle" draggable="true" data-drag="${escape(card.id)}" aria-label="Drag slide ${i + 1}; use the move buttons to reorder with a keyboard" title="Drag to reorder">⠿</button></div><button class="card-select" data-select="${escape(card.id)}" aria-pressed="${card.id === selectedId}" aria-label="Edit slide ${i + 1}: ${escape(card.headline || 'Untitled slide')}"><div class="card-headline">${escape(card.headline || 'Choose this slide’s big idea')}</div>${card.bullets.length ? `<ul>${card.bullets.map(b => `<li>${escape(b.text || 'Add a supporting point')}</li>`).join('')}</ul>` : '<p class="field-hint">Add the points that support this headline.</p>'}</button><div class="card-bottom"><span>${escape(reasonLabel(card))}</span><div class="card-moves"><button data-move="up" data-id="${escape(card.id)}" ${i === 0 ? 'disabled' : ''} aria-label="Move slide ${i + 1} earlier">↑</button><button data-move="down" data-id="${escape(card.id)}" ${i === d.cards.length - 1 ? 'disabled' : ''} aria-label="Move slide ${i + 1} later">↓</button></div></div></article>`).join('') || '<div class="empty">Build your slide storyline<p>Add a slide, choose its big idea, and link its support. Or generate a first draft.</p></div>';
+}
+function renderInspector() {
+  const c = currentCard();
+  if (!c) { $('inspector-content').innerHTML = '<p class="panel-intro">Select or add a slide to edit its big idea and supporting points.</p>'; return; }
+  const position = draft().cards.indexOf(c) + 1;
+  $('inspector-content').innerHTML = `<h2>One slide. One big idea.</h2><p class="selected-meta">Editing slide ${position} of ${draft().cards.length}</p><div role="group" aria-label="Slide big idea"><label for="slide-headline">What should this slide say?</label><textarea id="slide-headline" data-card-field="headline" rows="4" placeholder="Write a claim your audience can agree or disagree with.">${escape(c.headline)}</textarea><p class="field-hint inspector-hint">Use an assertion, such as “Shared templates reduce repeat work,” rather than a topic like “Templates.”</p></div><div role="group" aria-label="Slide role and supporting reason"><label for="slide-role">This slide’s role</label><select id="slide-role" data-card-field="role">${['answer', 'support', 'context', 'closing'].map(role => `<option value="${role}" ${c.role === role ? 'selected' : ''}>${({ answer: 'State the main answer', support: 'Support a reason', context: 'Set necessary context', closing: 'Close the argument' })[role]}</option>`).join('')}</select>${c.role === 'support' ? `<label for="slide-parent">Which reason does it support?</label><select id="slide-parent" data-card-field="reasonId">${draft().reasons.map((r, i) => `<option value="${escape(r.id)}" ${c.reasonId === r.id ? 'selected' : ''}>${i + 1}. ${escape(r.claim || 'Untitled reason')}</option>`).join('')}</select>` : ''}</div><div role="group" aria-label="Slide supporting points"><label>Supporting points</label>${c.bullets.map((b, i) => `<div class="bullet-editor" role="group" aria-label="Supporting point ${i + 1}"><div class="bullet-heading"><span>POINT ${i + 1}</span><button data-delete-bullet="${i}" aria-label="Remove supporting point ${i + 1}">×</button></div><textarea data-bullet="${i}" data-bullet-field="text" aria-label="Supporting point ${i + 1}" rows="3">${escape(b.text)}</textarea><details><summary>${b.quote ? 'View source excerpt' : 'Add source excerpt'}</summary><label for="quote-${i}">Exact excerpt from original source</label><textarea id="quote-${i}" data-bullet="${i}" data-bullet-field="quote" rows="3">${escape(b.quote)}</textarea><p class="field-hint">${b.quote && draft().sourceText.includes(b.quote) ? 'Matches the supplied text. The claim still needs review.' : b.quote ? 'This excerpt no longer matches the supplied text.' : 'No excerpt attached. Treat this point as proposed until supported.'}</p></details></div>`).join('')}<button id="add-bullet" class="subtle wide">Add supporting point +</button></div><div role="group" aria-label="Speaker notes and slide actions"><label for="slide-notes">Speaker notes <span class="quiet">(optional)</span></label><textarea id="slide-notes" data-card-field="notes" rows="3" placeholder="Add a transition or a note for yourself…">${escape(c.notes)}</textarea><button id="view-source" class="subtle wide">View original source</button><button id="delete-card" class="delete-card">Delete slide</button></div>`;
+}
+function updateReview() {
+  const notes = reviewDraft(draft());
+  $('review-count').textContent = notes.length ? `${notes.length} ${notes.length === 1 ? 'prompt' : 'prompts'}` : 'Ready for your review';
+  $('review-notes').innerHTML = notes.length ? notes.map(n => `<li>${escape(n)}</li>`).join('') : '<li>Read the headline track. Do the reasons support the main answer, and does each point support its slide? Check the sources before sharing.</li>';
+}
+
+document.querySelectorAll('[data-format]').forEach(button => button.addEventListener('click', () => {
+  if (generation) { notify('Cancel generation before switching formats.'); return; }
+  format = button.dataset.format; selectedId = draft().cards[0]?.id; render();
+}));
+// One undo snapshot per field-edit session; browser-native undo remains available inside fields.
+document.addEventListener('focusin', event => { if (event.target.matches('input:not([type="file"]),textarea,select')) checkpoint(); });
+for (const [element, field] of [['source', 'sourceText'], ['audience', 'audience'], ['question', 'question'], ['intended-answer', 'answer']]) {
+  $(element).addEventListener('input', () => { brief()[field] = $(element).value; persist(); });
+}
+for (const field of ['title', 'answer', 'order', 'prose']) $(field).addEventListener('input', () => {
+  draft()[field] = $(field).value; updated();
+  if (field === 'answer') fitArgument();
+  if (field === 'prose') $('word-count').textContent = `${draft().prose.trim() ? draft().prose.trim().split(/\s+/).length : 0} words`;
+});
+$('reasons').addEventListener('input', event => {
+  const reason = draft().reasons.find(r => r.id === event.target.dataset.reason);
+  if (reason) { reason.claim = event.target.value; updated(); fitArgument(); }
+});
+$('reasons').addEventListener('change', () => { renderCards(); renderInspector(); });
+$('reasons').addEventListener('click', event => {
+  const button = event.target.closest('[data-delete-reason]');
+  if (!button) return;
+  const linked = draft().cards.some(c => c.reasonId === button.dataset.deleteReason);
+  if (linked) { notify('Reassign or delete the linked slides before deleting this reason.'); return; }
+  checkpoint(); draft().reasons = draft().reasons.filter(r => r.id !== button.dataset.deleteReason); updated(); renderReasons(); renderInspector();
+});
+$('add-reason').addEventListener('click', () => { checkpoint(); draft().reasons.push({ id: id(), claim: '' }); updated(); renderReasons(); renderInspector(); $('reasons').querySelectorAll('textarea').item(draft().reasons.length - 1)?.focus(); });
+$('add-card').addEventListener('click', () => {
+  checkpoint();
+  const hasAnswer = draft().cards.some(c => c.role === 'answer');
+  if (hasAnswer && !draft().reasons.length) draft().reasons.push({ id: id(), claim: '' });
+  const card = { id: id(), role: hasAnswer ? 'support' : 'answer', reasonId: hasAnswer ? draft().reasons[0].id : '', headline: hasAnswer ? '' : draft().answer, bullets: [], notes: '' };
+  draft().cards.push(card); selectedId = card.id; updated(); renderReasons(); renderCards(); renderInspector(); $('slide-headline').focus();
+});
+$('cards').addEventListener('click', event => {
+  const select = event.target.closest('[data-select]');
+  if (select) { selectedId = select.dataset.select; renderCards(); renderInspector(); if (innerWidth <= 1200) { document.querySelector('.inspector').open = true; document.querySelector('.inspector').scrollIntoView({ block: 'start' }); $('slide-headline').focus({ preventScroll: true }); } return; }
+  const move = event.target.closest('[data-move]');
+  if (!move) return;
+  const i = draft().cards.findIndex(c => c.id === move.dataset.id);
+  const target = draft().cards[i + (move.dataset.move === 'up' ? -1 : 1)];
+  if (target) { checkpoint(); moveCard(draft(), move.dataset.id, target.id); updated(); renderCards(); renderInspector(); const moved = $('cards').querySelector(`[data-card-id="${CSS.escape(move.dataset.id)}"]`); moved.querySelector(`[data-move="${move.dataset.move}"]`).focus(); notify('Slide order updated. Review the headline track.'); }
+});
+$('cards').addEventListener('dragstart', event => {
+  const handle = event.target.closest('[data-drag]');
+  if (!handle) return;
+  event.dataTransfer.setData('text/plain', handle.dataset.drag); event.dataTransfer.effectAllowed = 'move';
+});
+$('cards').addEventListener('dragover', event => {
+  const target = event.target.closest('[data-card-id]');
+  if (target) { event.preventDefault(); document.querySelectorAll('.drop-target').forEach(c => c.classList.remove('drop-target')); target.classList.add('drop-target'); }
+});
+$('cards').addEventListener('dragleave', event => { if (!event.currentTarget.contains(event.relatedTarget)) document.querySelectorAll('.drop-target').forEach(c => c.classList.remove('drop-target')); });
+$('cards').addEventListener('dragend', () => document.querySelectorAll('.drop-target').forEach(c => c.classList.remove('drop-target')));
+$('cards').addEventListener('drop', event => {
+  event.preventDefault();
+  const target = event.target.closest('[data-card-id]');
+  const source = event.dataTransfer.getData('text/plain');
+  if (target && draft().cards.some(c => c.id === source)) { checkpoint(); moveCard(draft(), source, target.dataset.cardId); updated(); renderCards(); renderInspector(); notify('Slide order updated.'); }
+  document.querySelectorAll('.drop-target').forEach(c => c.classList.remove('drop-target'));
+});
+$('inspector-content').addEventListener('input', event => {
+  const c = currentCard(); if (!c) return;
+  if (event.target.dataset.cardField) c[event.target.dataset.cardField] = event.target.value;
+  if (event.target.dataset.bullet !== undefined) c.bullets[Number(event.target.dataset.bullet)][event.target.dataset.bulletField] = event.target.value;
+  updated(); renderCards();
+});
+$('inspector-content').addEventListener('change', event => {
+  const c = currentCard(); if (!c) return;
+  if (event.target.dataset.cardField === 'role') {
+    if (c.role === 'support' && !draft().reasons.length) draft().reasons.push({ id: id(), claim: '' });
+    c.reasonId = c.role === 'support' ? draft().reasons[0].id : '';
+    updated(); renderReasons(); renderCards(); renderInspector();
+  } else if (event.target.dataset.bulletField === 'quote') renderInspector();
+});
+$('inspector-content').addEventListener('click', event => {
+  const button = event.target.closest('button'); if (!button) return;
+  const c = currentCard(); if (!c) return;
+  if (button.id === 'add-bullet') { checkpoint(); c.bullets.push({ text: '', quote: '' }); updated(); renderCards(); renderInspector(); $('inspector-content').querySelector(`[data-bullet="${c.bullets.length - 1}"][data-bullet-field="text"]`).focus(); }
+  if (button.dataset.deleteBullet !== undefined) { checkpoint(); c.bullets.splice(Number(button.dataset.deleteBullet), 1); updated(); renderCards(); renderInspector(); }
+  if (button.id === 'delete-card') { checkpoint(); draft().cards = draft().cards.filter(card => card.id !== c.id); selectedId = draft().cards[0]?.id; updated(); renderReasons(); renderCards(); renderInspector(); notify('Slide deleted. Undo edit restores it.'); }
+  if (button.id === 'view-source') { $('json-output').textContent = draft().sourceText || 'No original source attached.'; $('json-dialog').querySelector('h2').textContent = 'Original source material'; $('json-dialog').showModal(); }
+});
+$('undo').addEventListener('click', () => {
+  const value = history.pop(); if (!value) return;
+  ({ drafts, briefs, example, selectedId } = JSON.parse(value)); $('undo').disabled = !history.length; persist(); render(); notify('Previous edit restored.');
+});
+$('blank').addEventListener('click', () => { checkpoint(); drafts[format] = blankArtifact(format); delete briefs[format]; selectedId = undefined; updated(); render(); notify('Blank draft started. Undo edit restores your previous draft.'); });
+$('example').addEventListener('click', () => {
+  if (generation) return;
+  checkpoint(); format = 'presentation'; drafts[format] = exampleArtifact(); delete briefs[format]; example[format] = true; selectedId = draft().cards[0].id; persist(); render(); notify('Example loaded. These are design examples, not model output.');
+});
+
+function serialize() { validateArtifact(draft()); return JSON.stringify(draft(), null, 2); }
+$('view-json').addEventListener('click', () => { try { $('json-output').textContent = serialize(); $('json-dialog').querySelector('h2').textContent = 'AI-readable draft'; $('json-dialog').showModal(); } catch (error) { notify(error.message); } });
+$('export').addEventListener('click', async () => {
+  try {
+    $('export').disabled = true;
+    const response = await fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: serialize() });
+    const saved = await response.json(); if (!response.ok) throw Error(saved.error || 'Could not save JSON. Try again.');
+    $('saved-json').href = saved.url; $('saved-json').hidden = false; $('saved-json').title = saved.path;
+    $('saved-json').textContent = 'Download saved JSON';
+    $('save-status').textContent = 'JSON file saved';
+    notify(`Saved ${saved.name} in .pyramid-workspace/exports/`);
+  } catch (error) { notify(error instanceof TypeError ? 'The local server could not be reached. Restart npm run workspace, then save again.' : error.message); } finally { $('export').disabled = false; }
+});
+$('import').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', async () => {
+  const file = $('import-file').files[0]; if (!file) return;
+  try {
+    if (file.size > 1024 * 1024) throw Error('This file exceeds 1 MiB. Import a smaller draft.');
+    const value = validateArtifact(JSON.parse(await file.text()));
+    checkpoint(); format = value.format; drafts[format] = value; delete briefs[format]; example[format] = false; selectedId = value.cards[0]?.id; persist(); render(); notify('Draft imported. Undo edit restores the previous version.');
+  } catch (error) { notify(`Import failed: ${error.message}`); }
+  $('import-file').value = '';
+});
+document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $(button.dataset.close).close()));
+function renderPreview() {
+  const card = draft().cards[previewIndex]; if (!card) return;
+  $('preview-slide').innerHTML = `<div class="eyebrow">${escape(draft().title)}</div><h3>${escape(card.headline || 'Untitled slide')}</h3><ul>${card.bullets.map(b => `<li>${escape(b.text)}</li>`).join('')}</ul>`;
+  $('preview-position').textContent = `${previewIndex + 1} / ${draft().cards.length}`;
+  $('previous-slide').disabled = previewIndex === 0; $('next-slide').disabled = previewIndex === draft().cards.length - 1;
+}
+$('preview').addEventListener('click', () => { previewIndex = Math.max(0, draft().cards.findIndex(c => c.id === selectedId)); renderPreview(); $('preview-dialog').showModal(); });
+$('previous-slide').addEventListener('click', () => { if (previewIndex > 0) previewIndex--; renderPreview(); });
+$('next-slide').addEventListener('click', () => { if (previewIndex < draft().cards.length - 1) previewIndex++; renderPreview(); });
+$('preview-dialog').addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight') $('next-slide').click();
+  if (event.key === 'ArrowLeft') $('previous-slide').click();
+});
+
+$('connection').addEventListener('click', () => {
+  $('connection-description').textContent = config.ready ? `Configured for ${config.provider}. Credentials stay on the local server. A successful draft confirms provider access.` : 'No connected model is configured. You can edit and export drafts now, or configure the server to generate drafts.';
+  $('connection-dialog').showModal();
+});
+async function connect() {
+  try { const response = await fetch('/api/config'); if (!response.ok) throw Error(); config = await response.json(); }
+  catch { config = { ready: false, model: '', provider: '' }; }
+  $('connection-label').textContent = config.ready ? 'Model configured' : 'Connect model';
+  $('connection').classList.toggle('ready', config.ready); $('model').value = config.model;
+}
+function generationState(active) {
+  $('generate').disabled = active; $('generate').textContent = active ? 'Building the argument…' : 'Generate draft ↗';
+  $('cancel-generation').hidden = !active;
+  document.querySelectorAll('[data-format],#source,#audience,#question,#intended-answer,#blank,#example,#import').forEach(el => el.disabled = active);
+  $('generation-status').textContent = active ? 'The model is reading your material and organizing the draft. You can cancel while it works.' : 'Only Generate draft sends this material to the connected model.';
+}
+$('generate').addEventListener('click', async () => {
+  $('generation-error').hidden = true;
+  const b = brief();
+  if (!b.sourceText.trim() || !b.question.trim()) { $('generation-error').textContent = 'Add source material and the audience’s question, then generate a draft.'; $('generation-error').hidden = false; return; }
+  if (!config.ready) { $('connection').click(); return; }
+  generation = new AbortController(); const controller = generation; const requestedFormat = format;
+  generationState(true);
+  try {
+    const response = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal, body: JSON.stringify({ ...b, format: requestedFormat, model: $('model').value || config.model }) });
+    const result = await response.json(); if (!response.ok) throw Error(result.error || 'Draft generation failed. Try again.');
+    pendingDraft = validateArtifact(result.draft);
+    $('generated-model').textContent = `Generated with ${result.model}. Ready for your review.`;
+    $('generated-title').textContent = pendingDraft.title; $('generated-answer').textContent = pendingDraft.answer;
+    $('generated-reasons').innerHTML = pendingDraft.reasons.map(r => `<li>${escape(r.claim)}</li>`).join('');
+    $('generated-count').textContent = requestedFormat === 'presentation' ? `${pendingDraft.cards.length} slides · ${pendingDraft.reasons.length} supporting reasons` : `${pendingDraft.prose.trim().split(/\s+/).length} words · ${pendingDraft.reasons.length} supporting reasons`;
+    $('draft-dialog').showModal();
+  } catch (error) {
+    if (error.name === 'AbortError') notify('Generation cancelled. Your current draft is unchanged.');
+    else { $('generation-error').textContent = error instanceof TypeError ? 'The local server could not be reached. Restart npm run workspace, then try again.' : error.message; $('generation-error').hidden = false; }
+  } finally { generation = null; generationState(false); }
+});
+$('cancel-generation').addEventListener('click', () => generation?.abort());
+$('apply-draft').addEventListener('click', () => {
+  if (!pendingDraft) return;
+  checkpoint(); format = pendingDraft.format; drafts[format] = pendingDraft; delete briefs[format]; selectedId = pendingDraft.cards[0]?.id; pendingDraft = null; updated(); render(); $('draft-dialog').close(); notify('Draft applied. Review each headline and source excerpt.');
+});
+
+let theme = 'system';
+try { theme = localStorage.getItem('pyramid-theme') || 'system'; } catch {}
+function applyTheme() { if (theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; $('theme').textContent = `${theme[0].toUpperCase()}${theme.slice(1)} theme`; }
+applyTheme();
+window.addEventListener('resize', fitArgument);
+$('theme').addEventListener('click', () => { theme = ['system', 'light', 'dark'][(['system', 'light', 'dark'].indexOf(theme) + 1) % 3]; try { localStorage.setItem('pyramid-theme', theme); } catch {} applyTheme(); });
+if (matchMedia('(max-width:760px)').matches) { document.querySelector('.source-panel').open = false; document.querySelector('.inspector').open = false; }
+render(); connect();

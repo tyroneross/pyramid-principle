@@ -2,7 +2,7 @@
 
 ## What this plugin is
 
-Barbara Minto's Pyramid Principle plus a separate source-integrity layer, packaged as six composable writing skills. No commands, no agents, no MCP — skills only. Each skill is independently addressable by its skill ID.
+Barbara Minto's Pyramid Principle plus a separate source-integrity layer, packaged as six composable writing skills and an optional local HTML writing workspace. Each skill is independently addressable by its skill ID. The workspace uses a local Node server; it adds no agents or MCP server.
 
 ## How Codex accesses this plugin
 
@@ -25,4 +25,8 @@ Barbara Minto's Pyramid Principle plus a separate source-integrity layer, packag
 
 ## Version
 
-0.1.2
+The npm version is authoritative in `package.json`.
+
+## Local writing workspace
+
+Run `npm run workspace` with Node 22 or later and open the printed 127.0.0.1 URL. `workspace/artifact.mjs` owns the versioned JSON contract and validation shared by the browser and server. `workspace/server.mjs` loads the actual core and selected format skills for each model request; provider credentials belong only in the server environment. Keep stable card IDs and parent reason IDs when editing JSON. `npm test` covers the artifact and API boundaries. UI changes also require a rendered browser check.

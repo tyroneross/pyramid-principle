@@ -6,3 +6,4 @@ node_modules/
 
 # build-loop runtime state (local only)
 .build-loop/
+.pyramid-workspace/

@@ -10,7 +10,13 @@ user-invocable: false
 
 Produce a presentation storyline whose assertion headlines carry the argument. Load `pyramid-principle-core` for structure and direct language. Add a `pyramid-source-integrity` check when facts or data materially affect the output; receive a claim packet only when strict trace mode applies.
 
-This skill produces deck structure. It does not design slides or audit an existing deck.
+This skill produces deck structure. It does not audit an existing deck. When the user requests a visual editing workspace, use the optional local HTML workspace described in `references/workspace.md`; visual design still follows the host's interface-design guidance.
+
+## Visual Workspace
+
+When the user wants to navigate, edit, or arrange slide cards, run the repository's `npm run workspace` and open its printed URL in a browser. Follow `references/workspace.md` for the JSON contract, card-to-reason relationships, and AI handoff. The user chooses each slide's big idea and supporting points. The governing answer and supporting reasons organize the overall presentation. Preserve this hierarchy while changing slide order.
+
+Use the ordinary storyline output below when no visual workspace is requested. Do not start a server for a headlines-only request.
 
 ## Route the Request
 
