@@ -134,6 +134,6 @@ The four-persona panel was a synthetic source review: hypothesis, not real-user 
 
 ### Storyboard studio layout
 
-Open `http://127.0.0.1:4318/studio` for the alternative green design. It uses a deep-green navigation rail, a wider argument canvas, and material and slide editors that open on demand. The classic layout remains at `/`. Both layouts share the same editor logic, model connection, JSON format, and browser drafts; changing a draft in either layout changes that saved draft. The frozen before-persona version on port 4319 stays separate.
+Open `http://127.0.0.1:4318/studio` for the alternative storyboard design. Ink & paper is the default palette, with the other colors available in the selector. It uses an ink-colored navigation rail, a wider argument canvas, and material and slide editors that open on demand. The classic layout remains at `/`. Both layouts share the same editor logic, model connection, JSON format, and browser drafts; changing a draft in either layout changes that saved draft. The frozen before-persona version on port 4319 stays separate.
 
 Open `http://127.0.0.1:4318/colors` to compare Ink & paper, Plum, Terracotta, and Indigo. The studio palette selector changes only interface colors; the URL preserves the selection. Each alternative has generated light/dark roles and measured text contrast in `.ibr/builds/color-directions/palettes.json`.

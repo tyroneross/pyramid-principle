@@ -12,11 +12,11 @@
   <script type="module" src="/app.mjs"></script>
   <script type="module" src="/studio.mjs"></script>
 </head>
-<body class="studio">
+<body class="studio" data-palette="ink">
   <a class="skip-link" href="#canvas">Skip to your draft</a>
   <header class="topbar">
     <a class="brand" href="/studio" aria-label="Pyramid workspace home"><span class="brand-mark" aria-hidden="true">△</span> pyramid<span class="brand-detail">storyboard studio</span></a>
-    <div class="top-actions"><div class="palette-controls"><label for="palette">Palette</label><select id="palette"><option value="green">Green</option><option value="ink">Ink &amp; paper</option><option value="plum">Plum</option><option value="terracotta">Terracotta</option><option value="indigo">Indigo</option></select><a href="/colors" target="_blank" rel="noopener">Compare colors ↗</a></div><span id="save-status" class="quiet" role="status">Saved in this browser</span><button id="theme" class="subtle" aria-label="Change color theme">System theme</button><button id="connection" class="connection"><span class="status-dot" aria-hidden="true"></span><span id="connection-label">Checking model</span></button></div>
+    <div class="top-actions"><div class="palette-controls"><label for="palette">Palette</label><select id="palette"><option value="green">Green</option><option value="ink" selected>Ink &amp; paper</option><option value="plum">Plum</option><option value="terracotta">Terracotta</option><option value="indigo">Indigo</option></select><a href="/colors" target="_blank" rel="noopener">Compare colors ↗</a></div><span id="save-status" class="quiet" role="status">Saved in this browser</span><button id="theme" class="subtle" aria-label="Change color theme">System theme</button><button id="connection" class="connection"><span class="status-dot" aria-hidden="true"></span><span id="connection-label">Checking model</span></button></div>
   </header>
   <div class="studio-shell">
     <aside class="studio-rail" aria-label="Workspace navigation">

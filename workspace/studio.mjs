@@ -35,7 +35,7 @@ updateNavigation();
 const paletteControl = document.getElementById('palette');
 const palettes = new Set([...paletteControl.options].map(option => option.value));
 function applyPalette(value) {
-  const palette = palettes.has(value) ? value : 'green';
+  const palette = palettes.has(value) ? value : 'ink';
   paletteControl.value = palette;
   if (palette === 'green') delete document.body.dataset.palette;
   else document.body.dataset.palette = palette;
@@ -44,7 +44,7 @@ applyPalette(new URL(location.href).searchParams.get('palette'));
 paletteControl.addEventListener('change', () => {
   applyPalette(paletteControl.value);
   const url = new URL(location.href);
-  if (paletteControl.value === 'green') url.searchParams.delete('palette');
+  if (paletteControl.value === 'ink') url.searchParams.delete('palette');
   else url.searchParams.set('palette', paletteControl.value);
   history.replaceState(null, '', url);
 });
