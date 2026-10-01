@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateArtifact, exampleArtifact, blankArtifact, moveCard, reviewDraft } from './artifact.mjs';
+import { validateArtifact, attachBrief, exampleArtifact, blankArtifact, moveCard, reviewDraft } from './artifact.mjs';
 
 test('JSON round trip preserves the complete argument and exact source', () => {
   const draft = exampleArtifact();
@@ -40,4 +40,26 @@ test('invalid versions, roles, nested types, and extra fields cannot enter the e
 test('non-support cards cannot hide a parent reference', () => {
   const draft = exampleArtifact(); draft.cards[0].reasonId = draft.reasons[0].id;
   assert.throws(() => validateArtifact(draft), /Only support/);
+});
+
+// A manually authored draft carries the attached material without losing its claims.
+test('attach a manual brief to export and preserve its answer, cards, and original input', () => {
+  const original = blankArtifact(); original.answer = 'Choose one clear answer.';
+  const brief = { sourceText:'The team wants one clear answer.', audience:'Authors', question:'How should we write?' };
+  const attached = attachBrief(original, brief);
+  assert.equal(attached.sourceText, brief.sourceText);
+  assert.equal(attached.audience, brief.audience);
+  assert.equal(attached.question, brief.question);
+  assert.equal(attached.answer, original.answer);
+  assert.deepEqual(attached.cards, original.cards);
+  assert.equal(original.sourceText, '');
+});
+test('attaching different material cannot silently break existing source excerpts', () => {
+  const original = exampleArtifact();
+  const source = JSON.stringify(original);
+  assert.throws(() => attachBrief(original, {sourceText:'Entirely different source.', audience:'Authors', question:'What next?'}), /existing excerpt does not match/);
+  assert.equal(JSON.stringify(original), source);
+  const attached = attachBrief(original, {sourceText:original.sourceText + ' Additional material.', audience:'Leadership', question:'What should we build?'});
+  assert.equal(attached.cards[0].bullets[0].quote, original.cards[0].bullets[0].quote);
+  assert.equal(attached.audience, 'Leadership');
 });

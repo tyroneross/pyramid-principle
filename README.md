@@ -117,3 +117,17 @@ Primary Codex surface:
 - MCP config from `(none)` when present
 
 Install the package from this package root using your current Codex plugin install flow. The Codex package is additive only: Claude-specific hooks, slash commands, and agent wiring remain unchanged for Claude Code.
+
+### Before and after persona review
+
+Open `http://127.0.0.1:4318/review` to compare the workspace before and after the October 1 design review. The **Open new version** button opens the current workspace in a separate browser tab. The frozen before version is served on port 4319 from `.pyramid-workspace/reviews/before-persona/files/workspace/`. This local snapshot is ignored by Git; its source identity is commit `56437fb`. The running comparison has independent browser storage on each origin.
+
+To restart the preserved before version in this checkout, run:
+
+```sh
+PYRAMID_PORT=4319 node .pyramid-workspace/reviews/before-persona/files/workspace/server.mjs
+```
+
+The source panel prepares a generation brief. **Attach material to current draft** explicitly copies its source, audience, and question into the current artifact for manual authoring and JSON export. Attaching rejects a source change that would break existing exact excerpts; it does not silently remove evidence. The generation-review dialog exposes the proposed slides and their excerpts, or the proposed prose, before replacement.
+
+The four-persona panel was a synthetic source review: hypothesis, not real-user validation. Raw encounters and source adjudication are retained locally under `.build-loop/` and the Persona Lab run records.

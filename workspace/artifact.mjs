@@ -66,6 +66,17 @@ export function moveCard(draft, id, targetId) {
   draft.cards.splice(to, 0, card);
 }
 
+// Attaching a new brief is explicit: preserve claims and reject broken excerpt bindings.
+export function attachBrief(draft, brief) {
+  const attached = structuredClone(draft);
+  for (const field of ['sourceText', 'audience', 'question']) attached[field] = brief[field];
+  try { return validateArtifact(attached); }
+  catch (error) {
+    if (error.message.includes('does not match')) throw Error('An existing excerpt does not match this material. Keep the original source, or update or remove that excerpt before attaching.');
+    throw error;
+  }
+}
+
 export function reviewDraft(draft) {
   const notes = [];
   if (!draft.answer.trim()) notes.push('State the main answer before building the supporting argument.');
