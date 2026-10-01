@@ -131,3 +131,7 @@ PYRAMID_PORT=4319 node .pyramid-workspace/reviews/before-persona/files/workspace
 The source panel prepares a generation brief. **Attach material to current draft** explicitly copies its source, audience, and question into the current artifact for manual authoring and JSON export. Attaching rejects a source change that would break existing exact excerpts; it does not silently remove evidence. The generation-review dialog exposes the proposed slides and their excerpts, or the proposed prose, before replacement.
 
 The four-persona panel was a synthetic source review: hypothesis, not real-user validation. Raw encounters and source adjudication are retained locally under `.build-loop/` and the Persona Lab run records.
+
+### Storyboard studio layout
+
+Open `http://127.0.0.1:4318/studio` for the alternative green design. It uses a deep-green navigation rail, a wider argument canvas, and material and slide editors that open on demand. The classic layout remains at `/`. Both layouts share the same editor logic, model connection, JSON format, and browser drafts; changing a draft in either layout changes that saved draft. The frozen before-persona version on port 4319 stays separate.

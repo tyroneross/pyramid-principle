@@ -58,7 +58,9 @@ function focusEdit(element, options) {
 function showSlideEditor(rememberEdit = true) {
   if (rememberEdit) checkpoint();
   const inspector = document.querySelector('.inspector'); inspector.open = true;
-  if (innerWidth <= 1200) inspector.scrollIntoView({ block: 'start' });
+  const editorDialog = $('slide-editor-dialog');
+  if (editorDialog && !editorDialog.open) editorDialog.showModal();
+  if (innerWidth <= 1200 && !editorDialog) inspector.scrollIntoView({ block: 'start' });
   focusEdit($('slide-headline'), { preventScroll: innerWidth <= 1200 });
 }
 function currentCard() { return draft().cards.find(c => c.id === selectedId); }
@@ -96,7 +98,7 @@ function renderCards() {
   const d = draft();
   $('card-count').textContent = `· ${d.cards.length}`;
   const index = d.cards.findIndex(c => c.id === selectedId);
-  $('selected-position').textContent = index < 0 ? '' : `Editing slide ${index + 1}`;
+  $('selected-position').textContent = index < 0 ? '' : `${$('slide-editor-dialog') ? 'Selected' : 'Editing'} slide ${index + 1}`;
   $('preview').disabled = !d.cards.length;
   $('cards').innerHTML = d.cards.map((card, i) => `<article class="slide-card ${card.id === selectedId ? 'selected' : ''}" data-card-id="${escape(card.id)}"><div class="card-top"><span>SLIDE ${String(i + 1).padStart(2, '0')}</span><button class="drag-handle" draggable="true" data-drag="${escape(card.id)}" aria-label="Drag slide ${i + 1}; use the move buttons to reorder with a keyboard" title="Drag to reorder">⠿</button></div><button class="card-select" data-select="${escape(card.id)}" aria-pressed="${card.id === selectedId}" aria-label="Edit slide ${i + 1}: ${escape(card.headline || 'Untitled slide')}"><div class="card-headline">${escape(card.headline || 'Choose this slide’s big idea')}</div>${card.bullets.length ? `<ul>${card.bullets.map(b => `<li>${escape(b.text || 'Add a supporting point')}</li>`).join('')}</ul>` : '<p class="field-hint">Add the points that support this headline.</p>'}</button><div class="card-bottom"><span>${escape(reasonLabel(card))}</span><div class="card-moves"><button data-move="up" data-id="${escape(card.id)}" ${i === 0 ? 'disabled' : ''} aria-label="Move slide ${i + 1} earlier">↑</button><button data-move="down" data-id="${escape(card.id)}" ${i === d.cards.length - 1 ? 'disabled' : ''} aria-label="Move slide ${i + 1} later">↓</button></div></div></article>`).join('') || '<div class="empty">Build your slide storyline<p>Add a slide, choose its big idea, and link its support. Or generate a first draft.</p></div>';
 }

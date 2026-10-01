@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { artifactSchema, FORMATS, validateArtifact } from './artifact.mjs';
 
 const root = new URL('../', import.meta.url);
-const staticFiles = new Map([['/review', ['review.html', 'text/html']], ['/', ['index.html', 'text/html']], ['/styles.css', ['styles.css', 'text/css']], ['/app.mjs', ['app.mjs', 'text/javascript']], ['/artifact.mjs', ['artifact.mjs', 'text/javascript']]]);
+const staticFiles = new Map([['/studio', ['studio.html', 'text/html']], ['/studio.css', ['studio.css', 'text/css']], ['/studio.mjs', ['studio.mjs', 'text/javascript']], ['/review', ['review.html', 'text/html']], ['/', ['index.html', 'text/html']], ['/styles.css', ['styles.css', 'text/css']], ['/app.mjs', ['app.mjs', 'text/javascript']], ['/artifact.mjs', ['artifact.mjs', 'text/javascript']]]);
 const INPUT_LIMIT = 1024 * 1024; // one MiB protects the local HTTP body, never silently truncates source
 const exportRoot = new URL('.pyramid-workspace/exports/', root);
 

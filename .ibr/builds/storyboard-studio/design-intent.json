@@ -1,0 +1,19 @@
+{
+  "topic":"storyboard-studio",
+  "platform":"web",
+  "scope":"page",
+  "archetype":"editor-workbench",
+  "primaryUserGoal":"See and shape the complete presentation argument, then edit one slide without losing the storyline.",
+  "primaryAction":"Select and edit a slide card",
+  "containerFit":{
+    "parent":"Viewport minus 200px navigation rail and 36px canvas insets on each side",
+    "usableBounds":"At 1440px desktop, the canvas has approximately 1168px available; at 390px mobile, the rail moves above content and canvas has 358px.",
+    "constrainedCase":"Long assertion headlines, a variable number of supporting reasons and cards, a long source set, 390px width, dialog scrolling and touch actions",
+    "textBehavior":"Headlines and evidence wrap without truncation. Answer and reason fields grow to content. Card grid uses columns only when each fits at least 280px. Dialog actions remain in normal flow.",
+    "renderedCheck":"Inspect desktop and iphone-14 screenshots; use the browser to edit, reorder, undo, import/export and open/close dialogs."
+  },
+  "layoutTarget":"none",
+  "visualTarget":"none",
+  "assumption":"Draft the first offered direction, storyboard studio, while the optional layout preference is pending.",
+  "validationCriteria":["Green remains the primary visual identity","Current layouts remain accessible","Existing JSON and model API behavior stays available","Cards occupy the main canvas; editors open on demand","Mobile controls are reachable and at least 44px","Modal focus returns to a visible control"]
+}
