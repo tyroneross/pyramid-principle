@@ -67,4 +67,3 @@
 .palette-option footer a { color:var(--on-accent); background:var(--accent); text-decoration:none; padding:11px 14px; min-height:44px; border-radius:6px; font-weight:600; font-size:12px; }
 .color-gallery .gallery-back { display:inline-flex; align-items:center; min-height:44px; color:var(--accent-text); }
 @media(max-width:760px) { .color-gallery .gallery-home { padding:28px 16px; } .color-gallery h1 { font-size:29px; } .palette-grid { grid-template-columns:1fr; } .mini-board { grid-template-columns:76px minmax(0,1fr); } .mini-canvas { padding:20px 14px; } .mini-slides { grid-template-columns:1fr; } .mini-answer h3 { font-size:18px; } .palette-option footer { padding:16px; } }
-
