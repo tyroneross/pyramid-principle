@@ -109,7 +109,7 @@
 /* Keep the primary decision visible; secondary options open on request. */
 .starting-point { display:flex; gap:8px; margin-bottom:20px; }
 .starting-point button { min-height:44px; flex:1; }
-.starting-point button[aria-pressed="true"] { background:var(--tint); border-color:var(--accent); color:var(--accent); }
+.starting-point button[aria-pressed="true"] { background:var(--tint); border-color:var(--accent); color:var(--accent-text,var(--accent)); }
 .studio .material-dialog #source { min-height:130px; }
 .research-choice { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
 .research-choice input { width:20px; height:20px; min-height:20px; margin:0; flex:none; accent-color:var(--accent); }
