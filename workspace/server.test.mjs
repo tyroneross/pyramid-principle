@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { createServer, generateDraft, modelConfig } from './server.mjs';
 import { exampleArtifact } from './artifact.mjs';
 
-const config = { apiKey: 'fixture-secret-never-real', base: 'https://provider.example/v1', model: 'fixture-model', local: false };
+const config = { apiKey: 'fixture-secret-never-real', base: 'https://provider.example/v1', model: 'fixture-model', local: false }; // nosec: Fake credential for mocked provider calls and key-redaction assertions; not a real secret.
 const input = { format: 'presentation', sourceText: exampleArtifact().sourceText, audience: 'Authors', question: 'What should we build?', answer: '' };
 function fixtureResponse(draft = exampleArtifact()) { return Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(draft) } }] }); }
 
