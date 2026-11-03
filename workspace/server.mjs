@@ -1,12 +1,13 @@
 import http from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { artifactSchema, FORMATS, validateArtifact } from './artifact.mjs';
 import { supportsResearch, listModels, researchTopic } from './research.mjs';
 
 const root = new URL('../', import.meta.url);
-const staticFiles = new Map([['/reorder.mjs', ['reorder.mjs', 'text/javascript']], ['/colors', ['colors.html', 'text/html']], ['/palettes.css', ['palettes.css', 'text/css']], ['/studio', ['studio.html', 'text/html']], ['/studio.css', ['studio.css', 'text/css']], ['/studio.mjs', ['studio.mjs', 'text/javascript']], ['/review', ['review.html', 'text/html']], ['/', ['index.html', 'text/html']], ['/styles.css', ['styles.css', 'text/css']], ['/app.mjs', ['app.mjs', 'text/javascript']], ['/artifact.mjs', ['artifact.mjs', 'text/javascript']]]);
+const staticFiles = new Map([['/bootstrap.mjs', ['bootstrap.mjs', 'text/javascript']],['/reorder.mjs', ['reorder.mjs', 'text/javascript']], ['/colors', ['colors.html', 'text/html']], ['/palettes.css', ['palettes.css', 'text/css']], ['/studio', ['studio.html', 'text/html']], ['/studio.css', ['studio.css', 'text/css']], ['/studio.mjs', ['studio.mjs', 'text/javascript']], ['/review', ['review.html', 'text/html']], ['/', ['index.html', 'text/html']], ['/styles.css', ['styles.css', 'text/css']], ['/app.mjs', ['app.mjs', 'text/javascript']], ['/artifact.mjs', ['artifact.mjs', 'text/javascript']]]);
 const INPUT_LIMIT = 1024 * 1024; // one MiB protects the local HTTP body, never silently truncates source
 const exportRoot = new URL('.pyramid-workspace/exports/', root);
 
@@ -85,7 +86,8 @@ export async function generateDraft(input, config, { fetchImpl = fetch, signal }
   return { draft, model, recommendations, sources, proposalOnly };
 }
 
-export function createServer({ config = modelConfig(), fetchImpl = fetch, exportDirectory = exportRoot } = {}) {
+export function createServer({ config = modelConfig(), fetchImpl = fetch, exportDirectory = exportRoot, initialArtifact = null, workspaceId = null } = {}) {
+  const bootstrap = initialArtifact ? { id: workspaceId || createHash('sha256').update(JSON.stringify(validateArtifact(initialArtifact))).digest('hex'), draft: validateArtifact(initialArtifact) } : null;
   return http.createServer(async (req, res) => {
     const expectedHost = `127.0.0.1:${req.socket.localPort}`;
     const origin = `http://${expectedHost}`;
@@ -94,6 +96,7 @@ export function createServer({ config = modelConfig(), fetchImpl = fetch, export
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
     const path = new URL(req.url, origin).pathname;
+    if (req.method === 'GET' && path === '/api/bootstrap') return send(200, bootstrap);
     if (req.method === 'GET' && path === '/api/config') return send(200, { ready: !!config.apiKey || config.local, model: config.model, provider: new URL(config.base).host, researchAvailable: supportsResearch(config) });
     if (req.method === 'GET' && path === '/api/models') {
       try { return send(200, { models: await listModels(config, { fetchImpl, signal: AbortSignal.timeout(10000) }) }); }
@@ -148,7 +151,11 @@ export function createServer({ config = modelConfig(), fetchImpl = fetch, export
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PYRAMID_PORT || 4318);
-  const server = createServer();
+  const draftIndex = process.argv.indexOf('--draft');
+  const draftFile = draftIndex >= 0 ? process.argv[draftIndex + 1] : process.env.PYRAMID_DRAFT_FILE;
+  if (draftIndex >= 0 && (!draftFile || draftFile.startsWith('--'))) throw Error('Provide a JSON draft after --draft.');
+  const initialArtifact = draftFile ? validateArtifact(JSON.parse(await readFile(resolve(draftFile), 'utf8'))) : null;
+  const server = createServer({ initialArtifact, workspaceId: draftFile ? createHash('sha256').update(resolve(draftFile)).digest('hex') : null });
   server.on('error', error => { console.error(error.code === 'EADDRINUSE' ? `Port ${port} is in use. Set PYRAMID_PORT to another port.` : 'Workspace server could not start.'); process.exitCode = 1; });
   server.listen(port, '127.0.0.1', () => console.log(`Pyramid workspace: http://127.0.0.1:${port}`));
 }

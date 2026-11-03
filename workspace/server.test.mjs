@@ -98,3 +98,8 @@ test('Save JSON persists a private portable file and serves it without a model c
   assert.equal((await fetch(`${base}/api/save`, { method: 'POST', headers, body: '{}' })).status, 400);
   assert.equal((await fetch(`${base}/api/save`, { method: 'POST', headers: { ...headers, Origin: 'https://foreign.example' }, body: JSON.stringify(value) })).status, 403);
 });
+
+test('supplied starting draft is validated and available without model calls',async t=>{
+ const draft={...exampleArtifact(),title:'Fixture supplied narrative',prose:'The complete story.'};
+ const server=createServer({config,initialArtifact:draft,workspaceId:'fixture-about',fetchImpl:()=>{throw Error('No provider request expected');}});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));const seed=await(await fetch(`http://127.0.0.1:${server.address().port}/api/bootstrap`)).json();assert.equal(seed.id,'fixture-about');assert.equal(seed.draft.prose,'The complete story.');assert.equal(seed.draft.answer,draft.answer);assert.throws(()=>createServer({initialArtifact:{bad:'shape'}}),/Draft/);
+});

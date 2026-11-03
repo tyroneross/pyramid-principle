@@ -54,3 +54,7 @@ dialog { background:var(--surface); color:var(--text); border:1px solid var(--li
 .proposed-point { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
 .proposed-point blockquote { margin:12px 0; border-left:3px solid var(--accent); padding-left:12px; color:var(--muted); font-size:13px; }
 .generated-prose { white-space:pre-wrap; font-size:15px; line-height:1.7; padding:18px; background:var(--panel); border-radius:8px; }
+
+.storyline-view{display:flex;gap:8px;margin:16px 0}.storyline-view[hidden]{display:none}.storyline-view button{min-height:44px}.storyline-view button[aria-pressed="true"]{border-color:var(--accent);font-weight:600}.workspace-load-error{padding:12px;border:1px solid currentColor;border-radius:6px;line-height:1.5}
+
+.argument-tools>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:14px;margin-bottom:12px}.argument-tools>summary[hidden]{display:none}.argument-tools>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}

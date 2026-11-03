@@ -54,6 +54,12 @@ Source excerpts provide traceability to supplied text. They do not establish ext
 
 The versioned AI handoff contract lives in [workspace/artifact.mjs](workspace/artifact.mjs) and [the workspace reference](skills/pyramid-presentation/references/workspace.md). Run `npm test` for artifact validation, card insertion, model-catalog filtering, topic proposals, research-source retention, and local API boundaries. Tests use fixtures and require no model credentials or paid calls. UI changes also require a rendered browser check. The provider integration uses the documented [Chat Completions structured-output format](https://developers.openai.com/api/docs/guides/structured-outputs) and [OpenRouter structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs), [model catalog](https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties), and [server-side web search](https://openrouter.ai/docs/guides/features/server-tools/web-search).
 
+### Open with an existing draft
+
+Start a workspace with `node workspace/server.mjs --draft /absolute/path/draft.json` (or set `PYRAMID_DRAFT_FILE`). The file uses the existing version-1 artifact schema and is validated before the server starts. It appears immediately; Import JSON is not required.
+
+The supplied draft gets a separate browser workspace. Reload restores your edits instead of reapplying the starting file. A failed or malformed load shows an error and preserves stored drafts. Presentation artifacts can include the full narrative in `prose`: **Narrative** opens that text, while **Storyline** edits the ordered cards. These are separate editable representations; changing one does not automatically rewrite the other. Save JSON includes both.
+
 ## Compose the writing skills
 
 The plugin keeps claim integrity separate from communication structure:

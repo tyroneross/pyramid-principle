@@ -1,10 +1,14 @@
 import { blankArtifact, exampleArtifact, validateArtifact, attachBrief, moveCard, reviewDraft } from './artifact.mjs';
 import { insertCard, insertionSlot } from './reorder.mjs';
+import { seededWorkspace } from './bootstrap.mjs';
 
 const $ = id => document.getElementById(id);
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const id = () => crypto.randomUUID();
-const key = 'pyramid-workspace-v1';
+let key = 'pyramid-workspace-v1';
+let storyView = 'storyline';
+let canPersist = true;
+let previousNarrative = null;
 let format = 'presentation';
 let drafts = { presentation: exampleArtifact(), 'short-form': blankArtifact('short-form'), 'long-form': blankArtifact('long-form') };
 let briefs = {};
@@ -36,7 +40,8 @@ function draft() { return drafts[format]; }
 function brief() { return briefs[format] ||= { sourceText: draft().sourceText, audience: draft().audience, question: draft().question, answer: '' }; }
 function notify(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 5500); }
 function persist() {
-  try { localStorage.setItem(key, JSON.stringify({ drafts, briefs, example })); $('save-status').textContent = 'Saved in this browser'; }
+  if (!canPersist) { $('save-status').textContent = 'Starting draft unavailable · reload to retry'; return; }
+  try { localStorage.setItem(key, JSON.stringify({ drafts, briefs, example, format, view: storyView })); $('save-status').textContent = 'Saved in this browser'; }
   catch { $('save-status').textContent = 'Browser save unavailable — export JSON'; }
   updateReview(); updateBriefState();
 }
@@ -68,6 +73,12 @@ function showSlideEditor(rememberEdit = true) {
   if (innerWidth <= 1200 && !editorDialog) inspector.scrollIntoView({ block: 'start' });
   focusEdit($('slide-headline'), { preventScroll: innerWidth <= 1200 });
 }
+// Keep the narrative itself ahead of argument controls; the latter remain editable.
+const argumentTools = document.createElement('details'); argumentTools.id = 'argument-tools'; argumentTools.className = 'argument-tools';
+const argumentSummary = document.createElement('summary'); argumentSummary.textContent = 'Edit the main answer and supporting reasons'; argumentTools.append(argumentSummary);
+const answerCard = document.querySelector('.answer-card'); answerCard.before(argumentTools);
+while (argumentTools.nextSibling && argumentTools.nextSibling !== $('storyline-view')) argumentTools.append(argumentTools.nextSibling);
+argumentTools.before($('storyline-view'));
 function currentCard() { return draft().cards.find(c => c.id === selectedId); }
 function render() {
   const d = draft();
@@ -78,15 +89,21 @@ function render() {
   $('saved-json').hidden = true;
   $('artifact-label').textContent = `YOUR ${presentation ? 'PRESENTATION' : format === 'short-form' ? 'SHORT WRITING' : 'DOCUMENT'}`;
   $('workspace-heading').textContent = presentation ? 'Build the argument' : format === 'short-form' ? 'Get to the point' : 'Develop the argument';
-  $('slides-area').hidden = !presentation;
-  $('writing-area').hidden = presentation;
+  const narrative = presentation && storyView === 'narrative';
+  if (previousNarrative !== narrative) argumentTools.open = !narrative;
+  argumentSummary.hidden = !narrative; previousNarrative = narrative;
+  if (narrative) { $('artifact-label').textContent = 'YOUR NARRATIVE'; $('workspace-heading').textContent = 'Edit the narrative'; }
+  $('storyline-view').hidden = !presentation;
+  document.querySelectorAll('[data-story-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.storyView === storyView)));
+  $('slides-area').hidden = !presentation || narrative;
+  $('writing-area').hidden = presentation && !narrative;
   $('order-hint').hidden = !presentation;
-  $('preview').hidden = !presentation;
+  $('preview').hidden = !presentation || narrative;
   $('preview').disabled = !d.cards.length;
-  document.querySelector('.inspector').hidden = !presentation;
+  document.querySelector('.inspector').hidden = !presentation || narrative;
   $('example-label').hidden = !example[format];
   setInput('title', d.title); setInput('answer', d.answer); setInput('order', d.order); setInput('prose', d.prose);
-  $('writing-hint').textContent = format === 'short-form' ? 'Lead with the answer. Include only the support your reader needs.' : 'Open each section with its claim, then develop the supporting evidence.';
+  $('writing-hint').textContent = narrative ? 'Edit the full narrative. Storyline cards remain a separate outline; editing one does not automatically rewrite the other.' : format === 'short-form' ? 'Lead with the answer. Include only the support your reader needs.' : 'Open each section with its claim, then develop the supporting evidence.';
   $('word-count').textContent = `${d.prose.trim() ? d.prose.trim().split(/\s+/).length : 0} words`;
   populateBrief(); renderReasons(); renderCards(); renderInspector(); updateReview(); updateBriefState(); fitArgument();
 }
@@ -399,4 +416,20 @@ applyTheme();
 window.addEventListener('resize', fitArgument);
 $('theme').addEventListener('click', () => { theme = ['system', 'light', 'dark'][(['system', 'light', 'dark'].indexOf(theme) + 1) % 3]; try { localStorage.setItem('pyramid-theme', theme); } catch {} applyTheme(); });
 if (matchMedia('(max-width:760px)').matches) { document.querySelector('.source-panel').open = false; document.querySelector('.inspector').open = false; }
+document.querySelectorAll('[data-story-view]').forEach(button => button.addEventListener('click', () => { storyView = button.dataset.storyView; persist(); render(); }));
+try {
+  const response = await fetch('/api/bootstrap');
+  if (!response.ok) throw Error('The starting draft could not load.');
+  const seed = await response.json();
+  if (seed) {
+    const state = seededWorkspace(seed, name => { try { return JSON.parse(localStorage.getItem(name)); } catch { throw Error('Your saved draft could not load. It has been kept; export or recover it before replacing it.'); } });
+    key = state.key; drafts = state.drafts; briefs = state.briefs; example = state.example; format = state.format; storyView = state.view; selectedId = draft().cards[0]?.id;
+    persist();
+  }
+} catch (error) {
+  canPersist = false;
+  // Never disguise a failed supplied-draft load as the generic example.
+  drafts = { presentation: blankArtifact(), 'short-form': blankArtifact('short-form'), 'long-form': blankArtifact('long-form') }; example = {};
+  const notice = document.createElement('p'); notice.className = 'workspace-load-error'; notice.setAttribute('role', 'alert'); notice.textContent = error.message + ' Reload to retry. Your stored drafts have not been replaced.'; document.querySelector('.canvas').prepend(notice);
+}
 render(); connect();
