@@ -24,7 +24,8 @@ for (const id of ['draft-dialog', 'json-dialog', 'connection-dialog']) document.
 });
 function updateNavigation() {
   const presentation = !document.getElementById('slides-area').hidden;
-  document.getElementById('storyline-link').hidden = !presentation;
+  const pageView = document.body.classList.contains('page-layout-mode');
+  const link=document.getElementById('storyline-link');link.hidden=!presentation&&!pageView;link.href=pageView?'#pages-area':'#slides-area';link.innerHTML=pageView?'<span aria-hidden="true">▤</span> Pages & sections':'<span aria-hidden="true">▤</span> Slide storyline';
   // Empty placeholder fields in closed dialogs measure zero; fit them after reopening.
   if (materialDialog.open) document.querySelector('.source-panel').open = true;
 }
@@ -59,3 +60,6 @@ function generationNavigation() {
 }
 new MutationObserver(generationNavigation).observe(generateControl, { attributes:true, attributeFilter:['disabled'] });
 generationNavigation();
+
+// A navigation link must reveal its destination when argument tools are closed.
+document.querySelector('.studio-nav a[href="#argument-area"]')?.addEventListener('click', () => { document.querySelector('.argument-tools').open = true; });

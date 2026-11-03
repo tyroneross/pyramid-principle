@@ -3,11 +3,11 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { randomUUID, createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { artifactSchema, FORMATS, validateArtifact } from './artifact.mjs';
+import { workspaceArtifactSchema, artifactSchema, FORMATS, validateArtifact } from './artifact.mjs';
 import { supportsResearch, listModels, researchTopic } from './research.mjs';
 
 const root = new URL('../', import.meta.url);
-const staticFiles = new Map([['/bootstrap.mjs', ['bootstrap.mjs', 'text/javascript']],['/reorder.mjs', ['reorder.mjs', 'text/javascript']], ['/colors', ['colors.html', 'text/html']], ['/palettes.css', ['palettes.css', 'text/css']], ['/studio', ['studio.html', 'text/html']], ['/studio.css', ['studio.css', 'text/css']], ['/studio.mjs', ['studio.mjs', 'text/javascript']], ['/review', ['review.html', 'text/html']], ['/', ['index.html', 'text/html']], ['/styles.css', ['styles.css', 'text/css']], ['/app.mjs', ['app.mjs', 'text/javascript']], ['/artifact.mjs', ['artifact.mjs', 'text/javascript']]]);
+const staticFiles = new Map([['/pages.mjs',['pages.mjs','text/javascript']],['/page-editor.mjs',['page-editor.mjs','text/javascript']],['/bootstrap.mjs', ['bootstrap.mjs', 'text/javascript']],['/reorder.mjs', ['reorder.mjs', 'text/javascript']], ['/colors', ['colors.html', 'text/html']], ['/palettes.css', ['palettes.css', 'text/css']], ['/studio', ['studio.html', 'text/html']], ['/studio.css', ['studio.css', 'text/css']], ['/studio.mjs', ['studio.mjs', 'text/javascript']], ['/review', ['review.html', 'text/html']], ['/', ['index.html', 'text/html']], ['/styles.css', ['styles.css', 'text/css']], ['/app.mjs', ['app.mjs', 'text/javascript']], ['/artifact.mjs', ['artifact.mjs', 'text/javascript']]]);
 const INPUT_LIMIT = 1024 * 1024; // one MiB protects the local HTTP body, never silently truncates source
 const exportRoot = new URL('.pyramid-workspace/exports/', root);
 
@@ -102,7 +102,7 @@ export function createServer({ config = modelConfig(), fetchImpl = fetch, export
       try { return send(200, { models: await listModels(config, { fetchImpl, signal: AbortSignal.timeout(10000) }) }); }
       catch { return send(502, { error: 'The model list could not load. Use the configured model or enter a model ID.' }); }
     }
-    if (req.method === 'GET' && path === '/api/schema') return send(200, artifactSchema);
+    if (req.method === 'GET' && path === '/api/schema') return send(200, workspaceArtifactSchema);
     if (req.method === 'GET' && path.startsWith('/api/exports/')) {
       const name = path.slice('/api/exports/'.length);
       if (!/^[a-z0-9-]+\.json$/.test(name)) return send(404, { error: 'Not found.' });

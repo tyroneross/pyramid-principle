@@ -1,3 +1,4 @@
+import { mountPages } from './page-editor.mjs';
 import { blankArtifact, exampleArtifact, validateArtifact, attachBrief, moveCard, reviewDraft } from './artifact.mjs';
 import { insertCard, insertionSlot } from './reorder.mjs';
 import { seededWorkspace } from './bootstrap.mjs';
@@ -7,6 +8,7 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', 
 const id = () => crypto.randomUUID();
 let key = 'pyramid-workspace-v1';
 let storyView = 'storyline';
+let proposedPages;
 let canPersist = true;
 let previousNarrative = null;
 let format = 'presentation';
@@ -79,6 +81,16 @@ const argumentSummary = document.createElement('summary'); argumentSummary.textC
 const answerCard = document.querySelector('.answer-card'); answerCard.before(argumentTools);
 while (argumentTools.nextSibling && argumentTools.nextSibling !== $('storyline-view')) argumentTools.append(argumentTools.nextSibling);
 argumentTools.before($('storyline-view'));
+const pagesArea = document.createElement('section'); pagesArea.id = 'pages-area'; pagesArea.className = 'pages-area'; pagesArea.setAttribute('aria-label','Pages and sections'); pagesArea.hidden = true; $('writing-area').before(pagesArea);
+const pagesButton = document.createElement('button'); pagesButton.type='button'; pagesButton.dataset.storyView='pages'; pagesButton.textContent='Pages'; pagesButton.setAttribute('aria-label','Pages and sections'); $('storyline-view').prepend(pagesButton);
+const argumentMarker=document.createComment('argument-tools-position');argumentTools.before(argumentMarker);
+const pageWorkspaceActions=document.createElement('div');pageWorkspaceActions.className='page-workspace-actions';pageWorkspaceActions.hidden=true;
+const toolsDetails=document.createElement('details');toolsDetails.className='page-workspace-tools';const toolsSummary=document.createElement('summary');toolsSummary.textContent='Tools';const toolsMenu=document.createElement('div');toolsMenu.className='page-workspace-menu';toolsDetails.append(toolsSummary,toolsMenu);pageWorkspaceActions.append(toolsDetails);document.querySelector('.canvas-heading').append(pageWorkspaceActions);
+toolsDetails.addEventListener('click',event=>{if(event.target.closest('button'))toolsDetails.open=false;});
+document.addEventListener('click',event=>{if(!toolsDetails.contains(event.target))toolsDetails.open=false;});
+toolsDetails.addEventListener('keydown',event=>{if(event.key==='Escape'){toolsDetails.open=false;toolsSummary.focus();}});
+const relocatedTools=[document.querySelector('.canvas-actions'),$('export'),$('connection')].map(node=>{const marker=document.createComment('page-tools');node.before(marker);return{node,marker};});
+const pagesEditor = mountPages(pagesArea,{draft,beforeChange:checkpoint,changed:updated,notify,focus:focusEdit,proposal:()=>proposedPages});
 function currentCard() { return draft().cards.find(c => c.id === selectedId); }
 function render() {
   const d = draft();
@@ -89,18 +101,28 @@ function render() {
   $('saved-json').hidden = true;
   $('artifact-label').textContent = `YOUR ${presentation ? 'PRESENTATION' : format === 'short-form' ? 'SHORT WRITING' : 'DOCUMENT'}`;
   $('workspace-heading').textContent = presentation ? 'Build the argument' : format === 'short-form' ? 'Get to the point' : 'Develop the argument';
+  const pageView = storyView === 'pages';
   const narrative = presentation && storyView === 'narrative';
-  if (previousNarrative !== narrative) argumentTools.open = !narrative;
-  argumentSummary.hidden = !narrative; previousNarrative = narrative;
+  if (previousNarrative !== (narrative || pageView)) argumentTools.open = !(narrative || pageView);
+  argumentSummary.hidden = !(narrative || pageView); previousNarrative = narrative || pageView;
   if (narrative) { $('artifact-label').textContent = 'YOUR NARRATIVE'; $('workspace-heading').textContent = 'Edit the narrative'; }
-  $('storyline-view').hidden = !presentation;
+  $('storyline-view').hidden = false;
+  document.querySelector('[data-story-view=storyline]').hidden = !presentation;
+  document.querySelector('[data-story-view=narrative]').textContent = 'Full text';
+  pagesArea.hidden = !pageView;
+  if(pageView){$('artifact-label').textContent='YOUR PAGE STRUCTURE';$('workspace-heading').textContent='Edit pages and sections';pagesEditor.render();}
+  document.body.classList.toggle('page-layout-mode',pageView);
+  pageWorkspaceActions.hidden=!pageView;
+  if(pageView){pagesArea.after(argumentTools);for(const item of relocatedTools){if(item.node.id==='export')pageWorkspaceActions.prepend(item.node);else toolsMenu.append(item.node);}}
+  else{argumentMarker.after(argumentTools);for(const item of relocatedTools)item.marker.after(item.node);}
+
   document.querySelectorAll('[data-story-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.storyView === storyView)));
-  $('slides-area').hidden = !presentation || narrative;
-  $('writing-area').hidden = presentation && !narrative;
+  $('slides-area').hidden = !presentation || narrative || pageView;
+  $('writing-area').hidden = pageView || (presentation && !narrative);
   $('order-hint').hidden = !presentation;
-  $('preview').hidden = !presentation || narrative;
+  $('preview').hidden = !presentation || narrative || pageView;
   $('preview').disabled = !d.cards.length;
-  document.querySelector('.inspector').hidden = !presentation || narrative;
+  document.querySelector('.inspector').hidden = !presentation || narrative || pageView;
   $('example-label').hidden = !example[format];
   setInput('title', d.title); setInput('answer', d.answer); setInput('order', d.order); setInput('prose', d.prose);
   $('writing-hint').textContent = narrative ? 'Edit the full narrative. Storyline cards remain a separate outline; editing one does not automatically rewrite the other.' : format === 'short-form' ? 'Lead with the answer. Include only the support your reader needs.' : 'Open each section with its claim, then develop the supporting evidence.';
@@ -422,6 +444,7 @@ try {
   if (!response.ok) throw Error('The starting draft could not load.');
   const seed = await response.json();
   if (seed) {
+    proposedPages=seed.draft.pages;
     const state = seededWorkspace(seed, name => { try { return JSON.parse(localStorage.getItem(name)); } catch { throw Error('Your saved draft could not load. It has been kept; export or recover it before replacing it.'); } });
     key = state.key; drafts = state.drafts; briefs = state.briefs; example = state.example; format = state.format; storyView = state.view; selectedId = draft().cards[0]?.id;
     persist();

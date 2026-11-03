@@ -85,6 +85,7 @@ test('Save JSON persists a private portable file and serves it without a model c
   const base = `http://127.0.0.1:${server.address().port}`;
   const headers = { 'Content-Type': 'application/json', Origin: base };
   const value = exampleArtifact(); value.title = '../../name with / paths';
+  value.pages=[{id:'page-fixture',title:'About',sections:[{id:'section-fixture',level:2,heading:'Work',body:'A complete authored paragraph.'}]}];
   const response = await fetch(`${base}/api/save`, { method: 'POST', headers, body: JSON.stringify(value) });
   assert.equal(response.status, 200);
   const saved = await response.json();

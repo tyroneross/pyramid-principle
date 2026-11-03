@@ -1,3 +1,4 @@
+import { pagesSchema, validatePages } from './pages.mjs';
 export const FORMATS = ['presentation', 'short-form', 'long-form'];
 export const ORDERS = ['structural', 'comparative', 'chronological', 'deductive'];
 export const ROLES = ['answer', 'support', 'context', 'closing'];
@@ -19,6 +20,8 @@ export const artifactSchema = object({
   }))
 });
 
+export const workspaceArtifactSchema = { ...artifactSchema, properties: { ...artifactSchema.properties, pages: pagesSchema } };
+
 // Shared by the browser and server. Keep the exported shape closed and versioned.
 export function validateArtifact(value) {
   function walk(node, schema, path) {
@@ -27,8 +30,8 @@ export function validateArtifact(value) {
       for (const key of Object.keys(node)) if (!Object.hasOwn(schema.properties, key)) throw Error(`${path}.${key} is not supported.`);
       for (const key of schema.required) {
         if (!Object.hasOwn(node, key)) throw Error(`${path}.${key} is missing.`);
-        walk(node[key], schema.properties[key], `${path}.${key}`);
       }
+      for (const key of Object.keys(node)) walk(node[key], schema.properties[key], `${path}.${key}`);
     } else if (schema.type === 'array') {
       if (!Array.isArray(node)) throw Error(`${path} must be a list.`);
       node.forEach((item, i) => walk(item, schema.items, `${path}[${i}]`));
@@ -37,7 +40,8 @@ export function validateArtifact(value) {
       if (schema.enum && !schema.enum.includes(node)) throw Error(`${path} has an unsupported value.`);
     }
   }
-  walk(value, artifactSchema, 'Draft');
+  walk(value, workspaceArtifactSchema, 'Draft');
+  if (value.pages !== undefined) validatePages(value.pages);
   const allIds = new Set();
   for (const item of [...value.reasons, ...value.cards]) {
     if (!item.id.trim() || allIds.has(item.id)) throw Error('Each card and reason needs a unique, nonempty ID.');
