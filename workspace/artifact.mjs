@@ -1,3 +1,4 @@
+import { textReviewSchema, validateTextReview } from './text-review.mjs';
 import { pagesSchema, validatePages } from './pages.mjs';
 export const FORMATS = ['presentation', 'short-form', 'long-form'];
 export const ORDERS = ['structural', 'comparative', 'chronological', 'deductive'];
@@ -20,7 +21,7 @@ export const artifactSchema = object({
   }))
 });
 
-export const workspaceArtifactSchema = { ...artifactSchema, properties: { ...artifactSchema.properties, pages: pagesSchema } };
+export const workspaceArtifactSchema = { ...artifactSchema, properties: { ...artifactSchema.properties, pages: pagesSchema, review: textReviewSchema } };
 
 // Shared by the browser and server. Keep the exported shape closed and versioned.
 export function validateArtifact(value) {
@@ -42,6 +43,7 @@ export function validateArtifact(value) {
   }
   walk(value, workspaceArtifactSchema, 'Draft');
   if (value.pages !== undefined) validatePages(value.pages);
+  if (value.review !== undefined) validateTextReview(value.review);
   const allIds = new Set();
   for (const item of [...value.reasons, ...value.cards]) {
     if (!item.id.trim() || allIds.has(item.id)) throw Error('Each card and reason needs a unique, nonempty ID.');

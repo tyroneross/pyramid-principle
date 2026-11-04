@@ -1,0 +1,50 @@
+import {pagesSchema,validatePages} from './pages.mjs';
+import {alternateSchema,draftSchema,versionPages,editableVersion,saveAlternate,validateOptions} from './review-options.mjs';
+import {renderBody,readBody} from './body-copy.mjs';
+alternateSchema.properties.pages=pagesSchema;draftSchema.properties.pages=pagesSchema;
+export const textReviewSchema={type:'object',properties:{todayPages:pagesSchema,proposedPages:pagesSchema,sourceUrl:{type:'string'},sourceLabel:{type:'string'},capturedAt:{type:'string'},alternates:{type:'array',items:alternateSchema},drafts:{type:'array',items:draftSchema}},required:['todayPages','proposedPages','sourceUrl','sourceLabel','capturedAt'],additionalProperties:false};
+export function validateTextReview(review){
+ validatePages(review.todayPages);validatePages(review.proposedPages);
+ if(review.sourceUrl&&!['https:','http:'].includes(new URL(review.sourceUrl).protocol))throw Error('Review sources need an HTTP or HTTPS URL.');
+ if(review.capturedAt&&!Number.isFinite(Date.parse(review.capturedAt)))throw Error('The review snapshot date is invalid.');
+ if(review.sourceLabel.length>500||review.sourceUrl.length>2000)throw Error('The review source label is too long.');
+ return validateOptions(review);
+}
+const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function mountTextReview(root,{draft,beforeChange,changed,notify,currentLabel='Current'}){
+ let active='edits',selected='working',savingFrom;
+ const nameOf=id=>id==='today'?currentLabel:id==='proposed'?'Proposed':id==='working'?'My edits':draft().review?.alternates?.find(item=>'alternate:'+item.id===id)?.name||'Alternative';
+ function render(){
+  const d=draft(),review=d.review,options=review?.alternates||[];if(selected!=='working'&&!options.some(item=>'alternate:'+item.id===selected))selected='working';
+  const versions=[{lane:'today',id:'today',label:currentLabel},{lane:'proposed',id:'proposed',label:'Proposed'},{lane:'edits',id:selected,label:nameOf(selected)}];
+  function content(page){
+   function branch(start,end){let html='';for(let i=start;i<end;){const s=page.sections[i];let next=i+1;while(next<end&&page.sections[next].level>s.level)next++;
+    html+=`<section class="review-section" data-review-section="${escape(s.id)}" data-level="${s.level}"><div class="review-section-heading"><textarea rows="1" data-review-field="heading" maxlength="500" aria-label="Edit heading: ${escape(s.heading)}">${escape(s.heading)}</textarea></div><div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Edit text: ${escape(s.heading)}" data-review-field="body" class="copy-body review-copy-editor" data-placeholder="Add content for this section…">${renderBody(s.body)}</div>${next>i+1?`<div class="review-subsections">${branch(i+1,next)}</div>`:''}</section>`;i=next;}return html;
+   }
+   return `<article class="review-page" data-review-page="${escape(page.id)}"><h2 class="review-page-title">${escape(page.title||'Untitled page')}</h2>${branch(0,page.sections.length)}</article>`;
+  }
+  root.dataset.activeLane=active;
+  root.innerHTML=`<div class="text-review-intro"><p>Edit ${currentLabel}, Proposed or a saved option, then save a named alternative. The original versions stay available.</p>${review?.sourceUrl?`<p class="review-provenance">${currentLabel} source: ${escape(review.sourceLabel)}${review.capturedAt?' · '+escape(new Date(review.capturedAt).toLocaleDateString()):''} · <a href="${escape(review.sourceUrl)}" target="_blank" rel="noopener">Source ↗</a></p>`:''}</div><div class="review-choice"><label>My edits &amp; alternatives<select data-review-choice aria-label="My edits and saved alternatives"><option value="working">My edits</option>${options.map(option=>`<option value="alternate:${escape(option.id)}" ${selected==='alternate:'+option.id?'selected':''}>${escape(option.name)}</option>`).join('')}</select></label><span class="review-option-count">${options.length} saved ${options.length===1?'alternative':'alternatives'}</span></div><div class="review-version-tabs" role="group" aria-label="Text version">${versions.map(v=>`<button type="button" data-review-lane="${v.lane}" aria-pressed="${v.lane===active}">${v.lane==='edits'&&selected!=='working'?'Alternative':v.label}</button>`).join('')}</div><div class="text-review-columns">${versions.map(v=>{const pages=versionPages(d,v.id),buffer=review?.drafts?.some(item=>item.versionId===v.id);return `<section class="review-column" data-review-version="${v.lane}" data-review-source="${escape(v.id)}" aria-label="${escape(v.label)}"><header class="review-version-heading"><h2>${escape(v.label)}</h2><p class="review-edit-note">${escape(buffer?'Editing a copy · original preserved':v.id==='working'?'Shared with Pages':v.id.startsWith('alternate:')?'Saved option · edit a copy':v.id==='today'?(review?.sourceLabel||'No current copy supplied'):'Original proposal')}</p><div class="review-save-actions">${pages.length?`<button type="button" data-review-save="${escape(v.id)}">Save as alternative</button>`:''}<button type="button" data-review-revert="${escape(v.id)}" ${buffer?'':'hidden'}>Discard copy edits</button>${v.id.startsWith('alternate:')?`<button type="button" data-review-use="${escape(v.id)}">Use in Pages</button>`:''}</div></header>${pages.length?pages.map(content).join(''):`<p class="review-empty">${v.lane==='edits'?'Create sections in Pages, or start from Proposed.':'No text supplied for this version.'}</p>${v.lane==='edits'&&review?.proposedPages.length?'<button type="button" data-review-start>Start from Proposed</button>':''}`}</section>`;}).join('')}</div><dialog class="review-alternate-dialog" aria-labelledby="alternative-heading"><form><h2 id="alternative-heading">Save an alternative</h2><p data-alternative-source></p><label>Name this option<input name="alternativeName" maxlength="120" required autocomplete="off"></label><p class="error" data-alternative-error role="alert"></p><div><button type="button" data-alternative-cancel>Cancel</button><button type="submit" class="primary">Save alternative</button></div></form></dialog>`;
+  root.querySelector('[data-review-choice]').value=selected;
+  root.querySelector('[data-review-choice]').addEventListener('change',event=>{selected=event.target.value;active='edits';render();});
+  root.querySelectorAll('[data-review-lane]').forEach(button=>button.addEventListener('click',()=>{active=button.dataset.reviewLane;root.dataset.activeLane=active;root.querySelectorAll('[data-review-lane]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));fit();}));
+  root.querySelectorAll('[data-review-save]').forEach(button=>button.addEventListener('click',()=>{savingFrom=button.dataset.reviewSave;const dialog=root.querySelector('dialog');dialog.querySelector('[data-alternative-source]').textContent='Based on '+nameOf(savingFrom);dialog.querySelector('input').value=nameOf(savingFrom)+' alternative '+(options.length+1);dialog.showModal();dialog.querySelector('input').select();}));
+  root.querySelector('[data-alternative-cancel]').addEventListener('click',()=>root.querySelector('dialog').close());
+  root.querySelector('form').addEventListener('submit',event=>{event.preventDefault();const dialog=root.querySelector('dialog');try{beforeChange();const option=saveAlternate(draft(),savingFrom,dialog.querySelector('input').value);changed();selected='alternate:'+option.id;active='edits';dialog.close();render();notify('Alternative saved in this browser. Save JSON keeps a portable copy.');}catch(error){dialog.querySelector('[data-alternative-error]').textContent=error.message;}});
+  root.querySelectorAll('[data-review-revert]').forEach(button=>button.addEventListener('click',()=>{if(!confirm('Discard edits to this copy? Saved alternatives and the original stay available.'))return;beforeChange();draft().review.drafts=draft().review.drafts.filter(item=>item.versionId!==button.dataset.reviewRevert);changed();render();}));
+  root.querySelectorAll('[data-review-use]').forEach(button=>button.addEventListener('click',()=>{if(!confirm('Replace My edits with this option for editing in Pages? The saved alternative stays available.'))return;beforeChange();draft().pages=structuredClone(versionPages(draft(),button.dataset.reviewUse));changed();selected='working';render();notify('My edits updated. Open Pages to arrange its sections.');}));
+  root.querySelector('[data-review-start]')?.addEventListener('click',()=>{if(!confirm('Use Proposed as the starting point for My edits?'))return;beforeChange();draft().pages=structuredClone(versionPages(draft(),'proposed'));changed();render();});
+  root.querySelectorAll('button').forEach((button,index)=>button.id='review-action-'+index);
+  fit();
+ }
+ function fit(){root.querySelectorAll('textarea').forEach(field=>{if(!field.getClientRects().length)return;field.style.height='auto';field.style.height=Math.max(44,field.scrollHeight+2)+'px';});}
+ root.addEventListener('input',event=>{
+  const field=event.target.dataset.reviewField;if(!['heading','body'].includes(field))return;
+  const version=event.target.closest('[data-review-source]')?.dataset.reviewSource;if(!version)return;
+  const pages=editableVersion(draft(),version),page=pages.find(p=>p.id===event.target.closest('[data-review-page]')?.dataset.reviewPage),section=page?.sections.find(s=>s.id===event.target.closest('[data-review-section]')?.dataset.reviewSection);if(!section)return;
+  const value=field==='body'?readBody(event.target):event.target.value;
+  if(value.length>(field==='body'?100000:500)){if(field==='body')event.target.innerHTML=renderBody(section.body);else event.target.value=section.heading;notify('This field exceeds the supported text length. The saved copy is kept.');return;}
+  section[field]=value;const column=event.target.closest('.review-column');if(version!=='working'){column.querySelector('.review-edit-note').textContent='Editing a copy · original preserved';column.querySelector('[data-review-revert]').hidden=false;}fit();changed();
+ });
+ window.addEventListener('resize',fit);return {render,fit};
+}

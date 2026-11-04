@@ -25,11 +25,13 @@ for (const id of ['draft-dialog', 'json-dialog', 'connection-dialog']) document.
 function updateNavigation() {
   const presentation = !document.getElementById('slides-area').hidden;
   const pageView = document.body.classList.contains('page-layout-mode');
-  const link=document.getElementById('storyline-link');link.hidden=!presentation&&!pageView;link.href=pageView?'#pages-area':'#slides-area';link.innerHTML=pageView?'<span aria-hidden="true">▤</span> Pages & sections':'<span aria-hidden="true">▤</span> Slide storyline';
+  const textView = document.body.classList.contains('text-review-mode');
+  const link=document.getElementById('storyline-link');link.hidden=!presentation&&!pageView;link.href=textView?'#text-review-area':pageView?'#pages-area':'#slides-area';link.innerHTML=textView?'<span aria-hidden="true">▤</span> Text review':pageView?'<span aria-hidden="true">▤</span> Pages & sections':'<span aria-hidden="true">▤</span> Slide storyline';
   // Empty placeholder fields in closed dialogs measure zero; fit them after reopening.
   if (materialDialog.open) document.querySelector('.source-panel').open = true;
 }
 new MutationObserver(updateNavigation).observe(document.getElementById('slides-area'), { attributes:true, attributeFilter:['hidden'] });
+new MutationObserver(updateNavigation).observe(document.body,{attributes:true,attributeFilter:['class']});
 updateNavigation();
 
 // Palette choices belong to the URL so drafts and the classic view stay unchanged.

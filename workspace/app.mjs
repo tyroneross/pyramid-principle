@@ -1,3 +1,4 @@
+import { mountTextReview } from './text-review.mjs';
 import { mountPages } from './page-editor.mjs';
 import { blankArtifact, exampleArtifact, validateArtifact, attachBrief, moveCard, reviewDraft } from './artifact.mjs';
 import { insertCard, insertionSlot } from './reorder.mjs';
@@ -91,6 +92,11 @@ document.addEventListener('click',event=>{if(!toolsDetails.contains(event.target
 toolsDetails.addEventListener('keydown',event=>{if(event.key==='Escape'){toolsDetails.open=false;toolsSummary.focus();}});
 const relocatedTools=[document.querySelector('.canvas-actions'),$('export'),$('connection')].map(node=>{const marker=document.createComment('page-tools');node.before(marker);return{node,marker};});
 const pagesEditor = mountPages(pagesArea,{draft,beforeChange:checkpoint,changed:updated,notify,focus:focusEdit,proposal:()=>proposedPages});
+const textReviewArea=document.createElement('section');textReviewArea.id='text-review-area';textReviewArea.hidden=true;
+const textReviewContent=document.createElement('div');textReviewContent.className='text-review';textReviewArea.append(textReviewContent);
+const originalEssay=document.createElement('details');originalEssay.className='original-essay';const originalSummary=document.createElement('summary');originalSummary.textContent='Original essay';originalEssay.append(originalSummary);
+$('writing-area').before(textReviewArea);textReviewArea.append(originalEssay);originalEssay.append($('writing-area'));
+const textReview=mountTextReview(textReviewContent,{draft,beforeChange:checkpoint,changed:updated,notify});
 function currentCard() { return draft().cards.find(c => c.id === selectedId); }
 function render() {
   const d = draft();
@@ -102,32 +108,38 @@ function render() {
   $('artifact-label').textContent = `YOUR ${presentation ? 'PRESENTATION' : format === 'short-form' ? 'SHORT WRITING' : 'DOCUMENT'}`;
   $('workspace-heading').textContent = presentation ? 'Build the argument' : format === 'short-form' ? 'Get to the point' : 'Develop the argument';
   const pageView = storyView === 'pages';
-  const narrative = presentation && storyView === 'narrative';
+  const narrative = storyView === 'narrative' || (!presentation && !pageView);
+  textReviewArea.hidden=!narrative;
+  const groupedText=Boolean(d.pages?.length||d.review);
+  textReviewContent.hidden=!groupedText;originalSummary.hidden=!groupedText;
+  if(narrative&&groupedText)textReview.render();
+  if(narrative&&!groupedText)originalEssay.open=true;
   if (previousNarrative !== (narrative || pageView)) argumentTools.open = !(narrative || pageView);
   argumentSummary.hidden = !(narrative || pageView); previousNarrative = narrative || pageView;
-  if (narrative) { $('artifact-label').textContent = 'YOUR NARRATIVE'; $('workspace-heading').textContent = 'Edit the narrative'; }
+  if (narrative) { $('artifact-label').textContent = 'YOUR NARRATIVE'; $('workspace-heading').textContent = groupedText?'Review the text by section':'Edit the narrative'; }
   $('storyline-view').hidden = false;
   document.querySelector('[data-story-view=storyline]').hidden = !presentation;
-  document.querySelector('[data-story-view=narrative]').textContent = 'Full text';
+  document.querySelector('[data-story-view=narrative]').textContent = 'Text review';
   pagesArea.hidden = !pageView;
   if(pageView){$('artifact-label').textContent='YOUR PAGE STRUCTURE';$('workspace-heading').textContent='Edit pages and sections';pagesEditor.render();}
-  document.body.classList.toggle('page-layout-mode',pageView);
-  pageWorkspaceActions.hidden=!pageView;
-  if(pageView){pagesArea.after(argumentTools);for(const item of relocatedTools){if(item.node.id==='export')pageWorkspaceActions.prepend(item.node);else toolsMenu.append(item.node);}}
+  document.body.classList.toggle('page-layout-mode',pageView||narrative);
+  document.body.classList.toggle('text-review-mode',narrative);
+  pageWorkspaceActions.hidden=!(pageView||narrative);
+  if(pageView||narrative){(pageView?pagesArea:textReviewArea).after(argumentTools);for(const item of relocatedTools){if(item.node.id==='export')pageWorkspaceActions.prepend(item.node);else toolsMenu.append(item.node);}}
   else{argumentMarker.after(argumentTools);for(const item of relocatedTools)item.marker.after(item.node);}
 
   document.querySelectorAll('[data-story-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.storyView === storyView)));
   $('slides-area').hidden = !presentation || narrative || pageView;
-  $('writing-area').hidden = pageView || (presentation && !narrative);
+  $('writing-area').hidden = !narrative;
   $('order-hint').hidden = !presentation;
   $('preview').hidden = !presentation || narrative || pageView;
   $('preview').disabled = !d.cards.length;
   document.querySelector('.inspector').hidden = !presentation || narrative || pageView;
   $('example-label').hidden = !example[format];
   setInput('title', d.title); setInput('answer', d.answer); setInput('order', d.order); setInput('prose', d.prose);
-  $('writing-hint').textContent = narrative ? 'Edit the full narrative. Storyline cards remain a separate outline; editing one does not automatically rewrite the other.' : format === 'short-form' ? 'Lead with the answer. Include only the support your reader needs.' : 'Open each section with its claim, then develop the supporting evidence.';
+  $('writing-hint').textContent = narrative && groupedText ? 'The original essay is kept separately. My edits uses the structured pages shown above.' : format === 'short-form' ? 'Lead with the answer. Include only the support your reader needs.' : 'Open each section with its claim, then develop the supporting evidence.';
   $('word-count').textContent = `${d.prose.trim() ? d.prose.trim().split(/\s+/).length : 0} words`;
-  populateBrief(); renderReasons(); renderCards(); renderInspector(); updateReview(); updateBriefState(); fitArgument();
+  populateBrief(); renderReasons(); renderCards(); renderInspector(); updateReview(); updateBriefState(); fitArgument();if(narrative&&groupedText)textReview.fit();
 }
 function renderReasons() {
   const d = draft();
@@ -176,7 +188,7 @@ document.querySelectorAll('[data-format]').forEach(button => button.addEventList
   format = button.dataset.format; selectedId = draft().cards[0]?.id; render();
 }));
 // One undo snapshot per field-edit session; browser-native undo remains available inside fields.
-document.addEventListener('focusin', event => { if (!restoringFocus && event.target.matches('input:not([type="file"]),textarea,select')) checkpoint(); });
+document.addEventListener('focusin', event => { if (!restoringFocus && event.target.matches('input:not([type="file"]),textarea,select,[contenteditable="plaintext-only"]')) checkpoint(); });
 for (const [element, field] of [['source', 'sourceText'], ['audience', 'audience'], ['question', 'question'], ['intended-answer', 'answer']]) {
   $(element).addEventListener('input', () => { brief()[field] = $(element).value; persist(); });
 }
@@ -455,4 +467,5 @@ try {
   drafts = { presentation: blankArtifact(), 'short-form': blankArtifact('short-form'), 'long-form': blankArtifact('long-form') }; example = {};
   const notice = document.createElement('p'); notice.className = 'workspace-load-error'; notice.setAttribute('role', 'alert'); notice.textContent = error.message + ' Reload to retry. Your stored drafts have not been replaced.'; document.querySelector('.canvas').prepend(notice);
 }
+const requestedView=new URL(location.href).searchParams.get('view');if(requestedView==='text')storyView='narrative';else if(requestedView==='pages')storyView='pages';
 render(); connect();
