@@ -2,7 +2,7 @@
 
 Rule-indexed checklist for pyramid audits, organized by the five audit steps. For each check: the rule, the source anchor, the question to ask of the content, red flags indicating a violation, and severity guidance.
 
-All rules derive from Barbara Minto, *The Pyramid Principle* (2009 revised edition). Anchor IDs reference `${CLAUDE_PLUGIN_ROOT}/docs/source-anchors.md`.
+The structural anchors refer to Barbara Minto, *The Pyramid Principle* (2009 revised edition). Anchor IDs reference `../../../docs/source-anchors.md`.
 
 ---
 
@@ -18,10 +18,10 @@ The governing thought is the apex of the pyramid: the single most important clai
 
 **Source anchor:** `minto-p5-pyramid-sorting`
 
-**Question to ask:** Read the opening paragraph, subject line, first slide title, or first section heading. Is there a complete, arguable claim stated explicitly? Not a topic label, not a process description — a claim.
+**Question to ask:** Read the title, introduction and first substantive claim together. Is there a complete, arguable claim stated explicitly? Not a topic label, not a process description — a claim.
 
 **Red flags:**
-- The opening paragraph describes background or context only, with no assertion
+- Background replaces the answer entirely
 - The first statement is a process description ("This memo outlines...") rather than a claim
 - The only place a claim appears is the conclusion — buried past the midpoint
 - The document title is a noun phrase ("Q3 Infrastructure Review") with no predicate
@@ -32,11 +32,11 @@ The governing thought is the apex of the pyramid: the single most important clai
 
 ### GT-2: Governing thought is answer-first
 
-**Rule:** The governing thought must appear at the opening — before supporting evidence, analysis, or background.
+**Rule:** Lead with the answer when it is intelligible. Allow necessary orientation and required formats.
 
 **Source anchor:** `minto-p17-vertical-qa`
 
-**Question to ask:** At what point in the document does the reader first encounter the central claim? Is it within the first 10% of the document?
+**Question to ask:** At what point in the document does the reader first encounter the central claim? Would moving it earlier reduce effort or remove essential context?
 
 **Red flags:**
 - The document leads with data or analysis, then arrives at a recommendation at the end
@@ -141,13 +141,13 @@ Source authority for all SCQA checks: `minto-p22-scqa`.
 
 ---
 
-### SCQA-4: Answer is explicit and placed at the opening
+### SCQA-4: Answer is explicit when readers can interpret it
 
 **Rule:** The Answer — the governing thought — appears early and explicitly. It is not implied, not withheld until the end, and not embedded in the middle of a paragraph.
 
 **Source anchor:** `minto-p22-scqa`
 
-**Question to ask:** At what point does the reader first encounter a complete, arguable claim? Is it in the first paragraph or on the first slide?
+**Question to ask:** At what point does the reader first encounter a complete, arguable claim? What would the audience misunderstand without the preceding material?
 
 **Red flags:**
 - The document ends with "In conclusion, we recommend..." — the Answer is buried
@@ -426,11 +426,11 @@ Apply only when auditing reports, proposals, multi-section memos, or slide decks
 
 ## Quick Audit Checklist
 
-For use during rapid review. Check each item as Pass (P) or Fail (F). Any Fail warrants a finding in the audit report.
+For use during rapid review. Check each item as Pass (P) or Fail (F). Treat red flags as prompts. Report a failure only when the reader loses meaning or must reconstruct the argument.
 
 **Governing Thought**
 - [ ] GT-1: Governing thought stated explicitly (`minto-p5-pyramid-sorting`)
-- [ ] GT-2: Governing thought answer-first — appears in opening (`minto-p17-vertical-qa`)
+- [ ] GT-2: Governing thought follows only necessary orientation or required structure (`minto-p17-vertical-qa`)
 - [ ] GT-3: Governing thought answers the reader's question (`minto-p22-scqa`)
 - [ ] GT-4: Governing thought is a claim, not a container label (`minto-p5-pyramid-sorting`)
 
@@ -438,7 +438,7 @@ For use during rapid review. Check each item as Pass (P) or Fail (F). Any Fail w
 - [ ] SCQA-1: Situation present and grounded in shared, undisputed context (`minto-p22-scqa`)
 - [ ] SCQA-2: Complication present and specific (`minto-p22-scqa`)
 - [ ] SCQA-3: Question implied or stated correctly (`minto-p22-scqa`)
-- [ ] SCQA-4: Answer explicit and placed at opening (`minto-p22-scqa`)
+- [ ] SCQA-4: Answer explicit when understandable (`minto-p22-scqa`)
 
 **Vertical Logic**
 - [ ] VL-1: Each major claim raises a clear question (`minto-p17-vertical-qa`)

@@ -1,12 +1,25 @@
 ---
 name: pyramid-short-form
-description: Drafts answer-first short-form writing (email, memo, executive summary, one-pager, BLUF, Slack update, status note) under ~500 words using the pyramid principle. Use when the user wants a quick draft, not a critique. Not for reviewing existing text without rewriting; use `pyramid-audit` instead. Not for multi-section reports; use `pyramid-long-form` instead.
+description: Use when asked to draft a decision memo, email, executive summary, status update, one-pager, Slack message or BLUF, even a brief one. Write the requested artifact.
 user-invocable: false
 ---
 
 # Pyramid Short-Form
 
+<!-- shared principles -->
+## Choose what matters
+
+- Answer the audience’s real question. Choose the most consequential claim the evidence supports.
+- Lead with what readers can accomplish. A one-line pitch can stop there. For an explanation, show how it works in plain language. If a newcomer might still wonder how to use it, show one familiar task and the result.
+- Turn numbers into insight. Lead a diagnosis with the measured result. Follow the question it raises into the explanation. Carry a clear subject from one sentence to the next, then add the new point. Use documented history when it explains a change or why a rule exists. Never fill a gap with an invented date, motive, past condition or cause. Distinguish observed results from potential gains.
+- Choose the opening for the reader’s task. Lead with the current constraint for diagnosis, the prior change for a follow-up, or the next step for improvement. When readers must act, make the first few words tell them what to do and by when. Then explain why and what happens if they wait.
+- Separate what happened from what to do next. If evidence is missing, identify the condition or validation needed before committing.
+- Group support under the claim it explains. Choose the simplest structure and formatting that reveal those relationships. Cut unnecessary ideas before trimming words.
+<!-- end shared principles -->
+
 ## Purpose
+
+A complete answer can be one sentence. Once a supported explanation answers the question, stop. Keep its original scope. A finding about one step cannot justify a claim about every step. If a cause is unknown, say so once without speculating or appending requests for more material. In a short diagnosis, state the largest contributor directly with its magnitude. Avoid repeating the question, adding a generic summary before the evidence or listing speculative remedies. For a brief explanation, connect the benefit to how it works. For a first-time user, show a concrete use when the reader would otherwise have to imagine the first step. Keep a requested one-line benefit focused on the outcome.
 
 Draft a requested short-form artifact of about 500 words or fewer. Load `pyramid-principle-core` for structure and direct language. Add a `pyramid-source-integrity` check when facts or data materially affect the output; receive a claim packet only when strict trace mode applies.
 
@@ -21,11 +34,12 @@ Hand off when:
 - the artifact needs multiple developed sections or exceeds about 500 words → `pyramid-long-form`
 - the artifact is a deck or presentation storyline → `pyramid-presentation`
 - the user wants existing writing diagnosed → `pyramid-audit`
+- the writer wants a review with proposed revisions → `pyramid-refine`
 - the user wants the framework explained → `pyramid-principle-core`
 
 ## Return the Requested Shape
 
-- **Factual update or "use only these facts" request:** Return plain prose or user-requested bullets. Start with the factual answer sentence itself, not a heading. Use the cleared fact set once, then stop.
+- **Factual update or "use only these facts" request:** Default to a direct factual sentence. Respect requested formatting and include essential orientation when needed. Use the cleared fact set once, then stop.
 - **Recommendation or decision request:** Return the recommendation and its cleared supporting reasons. Add an ask or next step only when the claim set includes it or the user requests it.
 - **Status request:** Return the current status, changes, and cleared actions or decisions.
 
@@ -52,12 +66,12 @@ The agent performs these steps in order:
 1. **Write the governing thought.** It directly answers the reader question in one declarative sentence.
    - For a factual update, the governing thought synthesizes cleared facts. It does not recommend action.
    - For a recommendation or decision request, the governing thought states the action the user supplied or requested.
-   - When the cleared claims support multiple materially different answers, the agent asks rather than choosing one without support.
-2. **Add only necessary context.** If the reader cannot understand the governing thought without a Situation or Complication, place the minimum required context first. Otherwise begin with the governing thought. (`minto-p22-scqa`)
+   - Use the audience question to select among defensible answers. Ask only if a material ambiguity remains.
+2. **Add only necessary context.** When a new result explains why a decision is needed, lead with that finding and follow immediately with the proposed action. When the reader already knows the result, lead with the answer. (`minto-p22-scqa`)
 3. **Select the supporting points.** Retain every material point required to support the governing thought. Remove repetition. Do not add or delete points to reach a preferred count.
 4. **Test the peer set.** Every peer answers the same parent question and performs the same logical role. Group reasons with reasons, facts with facts, risks with risks, and actions with actions. Different topics may remain peers when one accurate role label describes all of them. (`minto-p96-mece`)
-5. **Choose prose or bullets.** Use prose when supports depend on sequence or connective reasoning. Use complete-sentence bullets when exposing independent same-role supports makes the logic easier to scan.
-6. **Return only the artifact.** Do not expose drafting notes, assumptions, SCQA labels, self-checks, or framework labels.
+5. **Choose the clearest form.** Connected reasoning may need prose, peers may scan better as bullets and repeated comparisons may warrant a small table. Respect the delivery medium.
+6. **Return only the artifact.** Keep material decision criteria and conditions visible. Omit drafting notes, self-checks and framework labels.
 
 ## Use the Source-Integrity Handoff
 
@@ -70,16 +84,23 @@ Treat examples in `references/` as structural patterns. Do not copy their names,
 ## Adapt to the Medium
 
 - **Factual update:** Integrate the factual synthesis and distinct facts without repeating them. Stop after the last supplied fact.
-- **Recommendation or decision memo:** State the supplied or requested recommendation, then its same-role reasons. Include an ask or next step only when supplied or requested.
+- **Recommendation or decision memo:** When evidence supports a benefit but leaves a decision criterion unresolved, distinguish a proposed test from approval to roll out. For a brief result-led memo, give the measured change once, then the proposed action. If the action names the evidence gap, avoid restating it. Preserve the metric. A 25% reduction in elapsed time means 25% less time, not a 25% increase in speed. Include an ask or next step only when supplied or requested.
+- **Time-sensitive request:** Read just the first few words. Can the recipient tell the action is theirs and when it is due? Start with the action, object and deadline, naming the responsible group first if the audience is mixed. Follow with the reason for the cutoff and the consequence of missing it. Do not infer a last safe date from a duration alone.
 - **Status update:** State the current status, what changed, and cleared actions or decisions.
 - **Email:** Use the subject line for the governing thought when that helps the recipient scan. Do not repeat it mechanically in the body.
 - **Slack or BLUF:** Remove greetings and sign-offs unless the user requests them. Use bullets only when they improve scanning.
+
+## Keep the explanation connected
+
+When explaining a gap between policy and practice, introduce the requirement, carry that subject into its documented purpose if relevant, then compare the time allowed with the time needed today. If the opening already states the gap, avoid repeating it. Never treat the requirement as a historical observation.
+
+When one source supplies the whole causal explanation, keep its attribution, change, mechanism and result together in one sentence. Preserve the actor or leave it unspecified. Remove any extra explanation that generalizes the finding, claims an exclusive cause or supplies an unreported intermediate event.
 
 ## Verify Before Returning
 
 The agent checks the draft internally and fixes any failure:
 
-1. The governing thought answers the reader question before supporting points; any preceding context is necessary.
+1. The opening answers the reader question as soon as the reader can interpret it. A framing result earns its place by clarifying the action.
 2. The post-draft source-integrity check approves every factual sentence and number.
 3. Every peer answers one parent question and performs one role.
 4. The draft retains all material support without forcing a preferred count.
@@ -92,7 +113,7 @@ The agent checks the draft internally and fixes any failure:
 
 - `references/patterns.md` — medium-specific patterns; use their structure, not their facts
 - `references/examples.md` — paired examples; use them only to recognize structural moves
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-source-integrity/SKILL.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/scqa-pattern.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/mece-grouping.md`
-- `${CLAUDE_PLUGIN_ROOT}/docs/source-anchors.md`
+- `../pyramid-source-integrity/SKILL.md`
+- `../pyramid-principle-core/references/scqa-pattern.md`
+- `../pyramid-principle-core/references/mece-grouping.md`
+- `../../docs/source-anchors.md`

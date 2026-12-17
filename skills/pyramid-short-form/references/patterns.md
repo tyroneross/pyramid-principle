@@ -63,7 +63,7 @@ before the next billing cycle.
 
 ## Pattern 2 — Decision Memo (Short, <500 Words)
 
-**What it is:** A structured memo that presents a recommended decision, the top reasons supporting it, the primary trade-off accepted, and an implementation note. Leads with the recommendation in the subject line and first sentence. Does not hedge.
+**What it is:** A structured memo that presents a recommended decision, the top reasons supporting it, the primary trade-off accepted, and an implementation note. Use the subject line or opening to convey the recommendation. Preserve material conditions.
 
 **When to use:** Formalizing a decision recommendation for a single approver or small group. Hiring decisions, build-vs-buy choices, vendor selections, policy changes, scope trade-offs. When the decision is binary or has a clear preferred option.
 

@@ -1,3 +1,5 @@
+import { mountCopy } from './copy-dialog.mjs';
+import { mountRefine } from './refine-dialog.mjs';
 import { mountTextReview } from './text-review.mjs';
 import { mountPages } from './page-editor.mjs';
 import { blankArtifact, exampleArtifact, validateArtifact, attachBrief, moveCard, reviewDraft } from './artifact.mjs';
@@ -79,7 +81,21 @@ function showSlideEditor(rememberEdit = true) {
 // Keep the narrative itself ahead of argument controls; the latter remain editable.
 const argumentTools = document.createElement('details'); argumentTools.id = 'argument-tools'; argumentTools.className = 'argument-tools';
 const argumentSummary = document.createElement('summary'); argumentSummary.textContent = 'Edit the main answer and supporting reasons'; argumentTools.append(argumentSummary);
-const answerCard = document.querySelector('.answer-card'); answerCard.before(argumentTools);
+const answerCard = document.querySelector('.answer-card');
+answerCard.insertAdjacentHTML('beforeend', `
+  <p id="answer-hint" class="field-hint">State your point of view and what’s at stake for your audience in one sentence.</p>
+  <details class="big-idea-help">
+    <summary>See ways to draft a big idea</summary>
+    <p>What should the audience understand or decide? What changes for them? Lead with the takeaway, or name the context first when it clarifies the scope.</p>
+    <p><strong>Recommendation before adding the stakes</strong><br>We should bundle deployment support with the AI infrastructure offer.</p>
+    <p><strong>Recommendation with the stakes</strong><br>We should bundle deployment support with the AI infrastructure offer so customers can reach production sooner.</p>
+    <p><strong>Expected result if adopted</strong><br>Bundling deployment support with the AI infrastructure offer would help customers reach production sooner.</p>
+    <p>Use <em>will</em> for a confident prediction the evidence supports, <em>could</em> for an option or possibility, and <em>would</em> for an expected result in a scenario. State the condition if readers need it to interpret the claim.</p>
+    <p>If deployments take 90 days, that figure can support the proposal. Getting customers to production sooner is the intended outcome.</p>
+    <p><strong>Finding with the consequence built in</strong><br>Deployment delays are pushing revenue into the next quarter.</p>
+    <p><strong>Hypothetical result that sets up a decision</strong><br>The pilot helped customers reach production sooner, so approve funding to include deployment support in the AI infrastructure offer.</p>
+  </details>`);
+answerCard.before(argumentTools);
 while (argumentTools.nextSibling && argumentTools.nextSibling !== $('storyline-view')) argumentTools.append(argumentTools.nextSibling);
 argumentTools.before($('storyline-view'));
 const pagesArea = document.createElement('section'); pagesArea.id = 'pages-area'; pagesArea.className = 'pages-area'; pagesArea.setAttribute('aria-label','Pages and sections'); pagesArea.hidden = true; $('writing-area').before(pagesArea);
@@ -90,6 +106,16 @@ const toolsDetails=document.createElement('details');toolsDetails.className='pag
 toolsDetails.addEventListener('click',event=>{if(event.target.closest('button'))toolsDetails.open=false;});
 document.addEventListener('click',event=>{if(!toolsDetails.contains(event.target))toolsDetails.open=false;});
 toolsDetails.addEventListener('keydown',event=>{if(event.key==='Escape'){toolsDetails.open=false;toolsSummary.focus();}});
+mountCopy({ draft, view: () => storyView, notify });
+const refine = document.createElement('button');
+refine.id = 'refine';
+refine.textContent = 'Review and refine';
+refine.onclick = mountRefine({
+  draft, notify,
+  connection: () => ({ ...config, modelId: $('generation-model')?.value || $('model').value || config.model }),
+  commit(next) { checkpoint(); drafts[format] = next; updated(); render(); }
+});
+$('undo').before(refine);
 const relocatedTools=[document.querySelector('.canvas-actions'),$('export'),$('connection')].map(node=>{const marker=document.createComment('page-tools');node.before(marker);return{node,marker};});
 const pagesEditor = mountPages(pagesArea,{draft,beforeChange:checkpoint,changed:updated,notify,focus:focusEdit,proposal:()=>proposedPages});
 const textReviewArea=document.createElement('section');textReviewArea.id='text-review-area';textReviewArea.hidden=true;
@@ -125,6 +151,8 @@ function render() {
   document.body.classList.toggle('page-layout-mode',pageView||narrative);
   document.body.classList.toggle('text-review-mode',narrative);
   pageWorkspaceActions.hidden=!(pageView||narrative);
+  if (pageView || narrative) toolsDetails.before(refine);
+  else $('undo').before(refine);
   if(pageView||narrative){(pageView?pagesArea:textReviewArea).after(argumentTools);for(const item of relocatedTools){if(item.node.id==='export')pageWorkspaceActions.prepend(item.node);else toolsMenu.append(item.node);}}
   else{argumentMarker.after(argumentTools);for(const item of relocatedTools)item.marker.after(item.node);}
 
@@ -173,7 +201,7 @@ function renderInspector() {
   const c = currentCard();
   if (!c) { $('inspector-content').innerHTML = '<p class="panel-intro">Select or add a slide to edit its big idea and supporting points.</p>'; return; }
   const position = draft().cards.indexOf(c) + 1;
-  $('inspector-content').innerHTML = `<h2>One slide. One big idea.</h2><p class="selected-meta">Editing slide ${position} of ${draft().cards.length}</p><div role="group" aria-label="Slide big idea"><label for="slide-headline">What should this slide say?</label><textarea id="slide-headline" data-card-field="headline" rows="4" placeholder="Write a claim your audience can agree or disagree with.">${escape(c.headline)}</textarea><p class="field-hint inspector-hint">Use an assertion, such as “Shared templates reduce repeat work,” rather than a topic like “Templates.”</p></div><div role="group" aria-label="Slide role and supporting reason"><label for="slide-role">This slide’s role</label><select id="slide-role" data-card-field="role">${['answer', 'support', 'context', 'closing'].map(role => `<option value="${role}" ${c.role === role ? 'selected' : ''}>${({ answer: 'State the main answer', support: 'Support a reason', context: 'Set necessary context', closing: 'Close the argument' })[role]}</option>`).join('')}</select>${c.role === 'support' ? `<label for="slide-parent">Which reason does it support?</label><select id="slide-parent" data-card-field="reasonId">${draft().reasons.map((r, i) => `<option value="${escape(r.id)}" ${c.reasonId === r.id ? 'selected' : ''}>${i + 1}. ${escape(r.claim || 'Untitled reason')}</option>`).join('')}</select>` : ''}</div><div role="group" aria-label="Slide supporting points"><label>Supporting points</label>${c.bullets.map((b, i) => `<div class="bullet-editor" role="group" aria-label="Supporting point ${i + 1}"><div class="bullet-heading"><span>POINT ${i + 1}</span><button data-delete-bullet="${i}" aria-label="Remove supporting point ${i + 1}">×</button></div><textarea data-bullet="${i}" data-bullet-field="text" aria-label="Supporting point ${i + 1}" rows="3">${escape(b.text)}</textarea><details><summary>${b.quote ? 'View source excerpt' : 'Add source excerpt'}</summary><label for="quote-${i}">Exact excerpt from original source</label><textarea id="quote-${i}" data-bullet="${i}" data-bullet-field="quote" rows="3">${escape(b.quote)}</textarea><p class="field-hint">${b.quote && draft().sourceText.includes(b.quote) ? 'Matches the supplied text. The claim still needs review.' : b.quote ? 'This excerpt no longer matches the supplied text.' : 'No excerpt attached. Treat this point as proposed until supported.'}</p></details></div>`).join('')}<button id="add-bullet" class="subtle wide">Add supporting point +</button></div><div role="group" aria-label="Speaker notes and slide actions"><label for="slide-notes">Speaker notes <span class="quiet">(optional)</span></label><textarea id="slide-notes" data-card-field="notes" rows="3" placeholder="Add a transition or a note for yourself…">${escape(c.notes)}</textarea><button id="view-source" class="subtle wide">View original source</button><button id="delete-card" class="delete-card">Delete slide</button></div>`;
+  $('inspector-content').innerHTML = `<h2>One slide. One big idea.</h2><p class="selected-meta">Editing slide ${position} of ${draft().cards.length}</p><div role="group" aria-label="Slide big idea"><label for="slide-headline">What should this slide say?</label><textarea id="slide-headline" data-card-field="headline" aria-describedby="slide-headline-hint" rows="4" placeholder="State what this slide shows or recommends">${escape(c.headline)}</textarea><p id="slide-headline-hint" class="field-hint inspector-hint">${c.role === 'context' ? 'State the background your audience needs to understand the argument.' : 'State this slide’s takeaway in one sentence. Include a consequence when it helps explain why the takeaway matters.'}</p></div><div role="group" aria-label="Slide role and supporting reason"><label for="slide-role">This slide’s role</label><select id="slide-role" data-card-field="role">${['answer', 'support', 'context', 'closing'].map(role => `<option value="${role}" ${c.role === role ? 'selected' : ''}>${({ answer: 'State the main answer', support: 'Support a reason', context: 'Set necessary context', closing: 'Close the argument' })[role]}</option>`).join('')}</select>${c.role === 'support' ? `<label for="slide-parent">Which reason does it support?</label><select id="slide-parent" data-card-field="reasonId">${draft().reasons.map((r, i) => `<option value="${escape(r.id)}" ${c.reasonId === r.id ? 'selected' : ''}>${i + 1}. ${escape(r.claim || 'Untitled reason')}</option>`).join('')}</select>` : ''}</div><div role="group" aria-label="Slide supporting points"><label>Supporting points</label>${c.bullets.map((b, i) => `<div class="bullet-editor" role="group" aria-label="Supporting point ${i + 1}"><div class="bullet-heading"><span>POINT ${i + 1}</span><button data-delete-bullet="${i}" aria-label="Remove supporting point ${i + 1}">×</button></div><textarea data-bullet="${i}" data-bullet-field="text" aria-label="Supporting point ${i + 1}" rows="3">${escape(b.text)}</textarea><details><summary>${b.quote ? 'View source excerpt' : 'Add source excerpt'}</summary><label for="quote-${i}">Exact excerpt from original source</label><textarea id="quote-${i}" data-bullet="${i}" data-bullet-field="quote" rows="3">${escape(b.quote)}</textarea><p class="field-hint">${b.quote && draft().sourceText.includes(b.quote) ? 'Matches the supplied text. The claim still needs review.' : b.quote ? 'This excerpt no longer matches the supplied text.' : 'No excerpt attached. Treat this point as proposed until supported.'}</p></details></div>`).join('')}<button id="add-bullet" class="subtle wide">Add supporting point +</button></div><div role="group" aria-label="Speaker notes and slide actions"><label for="slide-notes">Speaker notes <span class="quiet">(optional)</span></label><textarea id="slide-notes" data-card-field="notes" rows="3" placeholder="Add a transition or a note for yourself…">${escape(c.notes)}</textarea><button id="view-source" class="subtle wide">View original source</button><button id="delete-card" class="delete-card">Delete slide</button></div>`;
   for (const excerpt of $('inspector-content').querySelectorAll('.bullet-editor details')) if (openExcerpts.has(excerpt.querySelector('[data-bullet]').dataset.bullet)) excerpt.open = true;
   if (restore) focusEdit($('inspector-content').querySelector(restore) || $('add-bullet'), { preventScroll: true });
 }
@@ -188,7 +216,7 @@ document.querySelectorAll('[data-format]').forEach(button => button.addEventList
   format = button.dataset.format; selectedId = draft().cards[0]?.id; render();
 }));
 // One undo snapshot per field-edit session; browser-native undo remains available inside fields.
-document.addEventListener('focusin', event => { if (!restoringFocus && event.target.matches('input:not([type="file"]),textarea,select,[contenteditable="plaintext-only"]')) checkpoint(); });
+document.addEventListener('focusin', event => { if (!restoringFocus && !event.target.closest('#refine-dialog') && event.target.matches('input:not([type="file"]),textarea,select,[contenteditable="plaintext-only"]')) checkpoint(); });
 for (const [element, field] of [['source', 'sourceText'], ['audience', 'audience'], ['question', 'question'], ['intended-answer', 'answer']]) {
   $(element).addEventListener('input', () => { brief()[field] = $(element).value; persist(); });
 }
@@ -387,18 +415,19 @@ async function connect() {
   catch { config = { ready: false, model: '', provider: '' }; }
   $('connection-label').textContent = config.ready ? 'Model configured' : 'Connect model';
   $('connection').classList.toggle('ready', config.ready); $('model').value = config.model;
-  if ($('generation-model')) {
+  if ($('available-models') && config.ready) {
     try { const response = await fetch('/api/models'); if (!response.ok) throw Error(); availableModels = (await response.json()).models; } catch { availableModels = []; }
     $('available-models').innerHTML = availableModels.map(m => `<option value="${escape(m.id)}" label="${escape(m.name)}"></option>`).join('');
     updateGenerationOptions();
   }
 }
 function generationState(active) {
+  refine.disabled = active;
   $('generate').disabled = active; $('generate').textContent = active ? 'Building the argument…' : ($('generation-model') ? 'Suggest structure ↗' : 'Generate draft ↗');
   $('cancel-generation').hidden = !active;
   document.querySelectorAll('[data-format],#source,#audience,#question,#intended-answer,#blank,#example,#import,#attach-material,#generation-model,[data-input-mode]' ).forEach(el => el.disabled = active);
   updateBriefState(); updateGenerationOptions();
-  $('generation-status').textContent = active ? (brief().research ? 'Researching sources and building the structure. You can cancel while it works.' : 'The model is proposing a structure. You can cancel while it works.') : ($('generation-model') ? 'Your input goes to the selected model when you generate.' : 'Only Generate draft sends this material to the connected model.');
+  $('generation-status').textContent = active ? (brief().research ? 'Researching sources and building the structure. You can cancel while it works.' : 'The model is proposing a structure. You can cancel while it works.') : ($('generation-model') ? 'Your input goes to the selected model when you generate.' : 'Generating sends this material to the model. Review uses only material attached to the draft.');
 }
 $('attach-material').addEventListener('click', () => {
   try {

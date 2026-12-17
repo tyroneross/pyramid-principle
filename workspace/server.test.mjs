@@ -21,6 +21,18 @@ test('generation uses the actual format skill and structured schema, retaining o
     assert.equal(request.response_format.json_schema.strict, true);
     assert.match(request.messages[0].content, /Pyramid Principle Core/);
     assert.match(request.messages[0].content, format === 'presentation' ? /Pyramid Presentation/ : format === 'short-form' ? /Pyramid Short-Form/ : /Pyramid Long-Form/);
+    assert.match(request.messages[0].content, /one complete sentence that states a point of view and conveys what's at stake/);
+    const bigIdea = await readFile(new URL('../skills/pyramid-big-idea/SKILL.md', import.meta.url), 'utf8');
+    assert.equal(request.messages[0].content.split(bigIdea).length, 2);
+    assert.equal(request.messages[0].content.split('## Choose what matters').length, 2);
+    const priorities = request.messages[0].content.split('## Editorial priorities')[1].split('## Direct Language')[0];
+    const checks = [...priorities.matchAll(/^\d+\. \*\*(\w+)\.\*\*/gm)].map(match => match[1]);
+    assert.deepEqual(checks, ['Accuracy', 'Intent', 'Relevance', 'Clarity', 'Precision', 'Economy']);
+    assert.match(request.messages[0].content, /A finding can express the consequence in its main clause/);
+    assert.match(priorities, /Leave a condition implicit/);
+    assert.match(priorities, /only if.*at most.*unless/);
+    assert.match(priorities, /keep the writer’s modal verb unless/);
+    assert.match(request.messages[0].content, /If stakes are missing, keep the claim grounded/);
   }
 });
 test('provider rejection, refusal, malformed JSON, and wrong format do not become drafts', async () => {
@@ -104,4 +116,21 @@ test('Save JSON persists a private portable file and serves it without a model c
 test('supplied starting draft is validated and available without model calls',async t=>{
  const draft={...exampleArtifact(),title:'Fixture supplied narrative',prose:'The complete story.'};
  const server=createServer({config,initialArtifact:draft,workspaceId:'fixture-about',fetchImpl:()=>{throw Error('No provider request expected');}});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));const seed=await(await fetch(`http://127.0.0.1:${server.address().port}/api/bootstrap`)).json();assert.equal(seed.id,'fixture-about');assert.equal(seed.draft.prose,'The complete story.');assert.equal(seed.draft.answer,draft.answer);assert.throws(()=>createServer({initialArtifact:{bad:'shape'}}),/Draft/);
+});
+
+test('topic angles use Big Idea selection while unresearched proposals stay qualified', async () => {
+  const draft = exampleArtifact();
+  for (const card of draft.cards) for (const bullet of card.bullets) bullet.quote = '';
+  const recommendations = ['Compare alternatives.', 'Explain the mechanism.', 'Assess the cost.'];
+  const result = await generateDraft({ ...input, inputMode: 'topic', sourceText: 'Scheduling' }, config, {
+    fetchImpl: async (_, options) => {
+      const prompt = JSON.parse(options.body).messages[0].content;
+      assert.match(prompt, /Choose by relevance, then validity, then significance/);
+      assert.match(prompt, /Distinguish the angles by audience question/);
+      return fixtureResponse({ draft, recommendations });
+    }
+  });
+  assert.equal(result.proposalOnly, true);
+  assert.deepEqual(result.recommendations, recommendations);
+  assert.ok(result.draft.cards.every(card => card.notes.startsWith('Unverified topic proposal.')));
 });

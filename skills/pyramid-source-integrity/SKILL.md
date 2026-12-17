@@ -1,6 +1,6 @@
 ---
 name: pyramid-source-integrity
-description: Use to verify sources, factual claims, calculations, or data before or after Pyramid Principle writing. Load for explicit fact checks, strict source-bound work, material data, or consequential factual output; skip ordinary structure-only writing.
+description: Use when asked to fact-check claims, verify calculations, trace evidence or use only supplied facts. Check material data and consequential claims before and after drafting.
 user-invocable: false
 ---
 
@@ -8,7 +8,7 @@ user-invocable: false
 
 ## Purpose
 
-Check factual content without taking over the writing or storyline. `pyramid-principle-core` and the format skills own structure and expression.
+Check factual content without taking over the writing or storyline. `pyramid-big-idea`, `pyramid-principle-core` and the format skills own structure and expression.
 
 Use the light check by default. Use strict trace mode only when the task needs an audit-ready claim packet, a closed source set, conflicting sources, a high-risk decision, or separate verification around a smaller drafting model.
 
@@ -55,6 +55,12 @@ A source is specific only when another reviewer can find the evidence again:
 
 `User input`, `company data`, `research`, `derived`, a bare domain, or a dash is not a source.
 
+## Check time and change claims
+
+Check the adoption date, original purpose, past practice, current practice and cause of change as separate claims. Support for one cannot establish another. Check transitions too. “No longer” assumes a prior need, “since” can imply a cause and “still” implies continuity. A policy duration is not a historical measurement. An illustrative detail cannot enter a factual draft as evidence. Preserve the distinction between “after” and “because.” For urgent notices, separate the requested deadline from a calculated last safe date. Verify the calendar and processing rules before deriving a cutoff. Retain confirmed consequences without inventing penalties.
+
+For time-saving scenarios, distinguish a required waiting period from typical processing time. Honor explicit sequencing such as “then” when adding stage durations. Check for overlap only when the sequence is unclear. Calculate the reduction against the original stage and the revised total separately. Measure any claimed buffer against the stated reference point. A typical range cannot establish a guaranteed maximum.
+
 ## Check Data
 
 Apply only the checks the data requires:
@@ -89,6 +95,8 @@ Read [references/strict-trace.md](references/strict-trace.md) when any of these 
 Strict mode adds claim IDs, a source register, must-preserve terms, trace tags, and integrity statuses. It does not add a `permitted use` field; the confidence table remains the single drafting rule.
 
 ## Hand Off to the Structure Layer
+
+For `pyramid-big-idea`, distinguish the observed result, any supported mechanism, the implication for this audience and the criterion behind a proposed action. Flag missing links. Recheck prominent text, captions and examples for stronger claims than the evidence allows. An illustration can explain a mechanism but cannot establish that it worked.
 
 Pass only:
 

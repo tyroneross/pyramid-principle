@@ -1,6 +1,6 @@
 # Slide Headline Rules
 
-Deep dive on the single most-violated rule in deck construction: every slide headline must assert a claim, not name a topic. Covers the assertion rule, grammar parallelism, length discipline, verb strength, specificity requirements, and ten before/after rewrites.
+Deep dive on the single most-violated rule in deck construction: substantive slide headlines communicate takeaways. Covers the assertion rule, grammar parallelism, length discipline, verb strength, specificity requirements, and ten before/after rewrites.
 
 All rules derive from Barbara Minto, *The Pyramid Principle* (2009 revised edition). Source anchors: `minto-p17-vertical-qa`, `minto-p96-mece`, `minto-p5-pyramid-sorting`.
 
@@ -28,7 +28,7 @@ An assertion headline raises a question. "Three competitors entered our primary 
 
 ## 2. Parallel Grammar Across Peers
 
-All headline slides within the same peer set — same section, same level — must use the same grammatical form. (`minto-p5-pyramid-sorting`, `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/rules-of-pyramid.md`)
+All headline slides within the same peer set — same section, same level — must use the same grammatical form. (`minto-p5-pyramid-sorting`, `../../pyramid-principle-core/references/rules-of-pyramid.md`)
 
 Three valid forms:
 
@@ -239,4 +239,4 @@ A slide between sections that says "Now let's look at the financials" or "Moving
 1. Absorb the transition into the section divider that follows it. Section dividers open each body section with an assertion; the connective language belongs there.
 2. Cut the slide entirely. The argument advances when the next section divider asserts its point — the transition slide adds nothing.
 
-A slide that cannot carry an assertion headline is either a slide that isn't ready (form the claim first) or a slide that doesn't belong (cut it or merge it). There is no third option.
+For a substantive slide, clarify its takeaway or combine it with the slide it supports. A title, navigation cue or discussion question can serve a different audience need.

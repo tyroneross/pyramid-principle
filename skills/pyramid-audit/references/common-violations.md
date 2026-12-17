@@ -2,7 +2,7 @@
 
 Catalog of the ten most frequent Pyramid Principle violations found in professional writing. For each violation: the name, what it looks like in practice, the anchor it violates, the typical fix, and the root cause — so the audit feedback is actionable, not merely diagnostic.
 
-All rules derive from Barbara Minto, *The Pyramid Principle* (2009 revised edition). Anchor IDs reference `${CLAUDE_PLUGIN_ROOT}/docs/source-anchors.md`.
+All rules derive from Barbara Minto, *The Pyramid Principle* (2009 revised edition). Anchor IDs reference `../../../docs/source-anchors.md`.
 
 ---
 
@@ -16,13 +16,13 @@ The document opens with a description of its own contents rather than with the c
 
 **Anchor violated:** `minto-p22-scqa`
 
-The SCQA pattern requires the Situation and Complication to orient the reader, followed immediately by the Answer (governing thought). A topic-led opener substitutes a table of contents for an argument, leaving the reader without a governing thought to evaluate.
+A topic list leaves the reader without a governing thought to evaluate. Use Situation and Complication only if they help the reader understand the answer.
 
-**Typical fix:** Replace the opening paragraph with SCQA structure. Identify what changed (Complication) and state the central recommendation or finding (Answer) in the first paragraph. The document's topics become section headings — they do not need to be announced in the opening.
+**Typical fix:** State the finding or recommendation as soon as the audience can interpret it. Keep only the orientation needed to get there.
 
 **One-sentence rewrite direction:** Lead with the governing thought: the claim the memo makes about cloud infrastructure, not a description of what the memo contains.
 
-**Why it happens:** Writers learn to write chronologically — describe the situation, analyze it, then conclude. This produces background-first structure that is natural to write but hard to read. The reader must hold all context in memory before the point is revealed. Answer-first feels presumptuous to writers but is what readers need.
+**Why it happens:** Writers sometimes follow the chronology of their investigation. Readers may already know the background and need the result first.
 
 ---
 
@@ -58,7 +58,7 @@ The governing thought — the document's central claim — appears at the end, a
 
 The vertical Q/A structure requires the governing thought at the apex: stated first, so that every piece of evidence below it is received as an answer to the question the governing thought raises. When the governing thought is buried, the pyramid is inverted — the reader encounters the base before the apex, which is exactly the structure Minto's framework is designed to avoid.
 
-**Typical fix:** Move the governing thought to the first paragraph. The background and analysis become the pyramid's supporting levels — they remain, but they appear after the claim they support, not before it.
+**Typical fix:** Move the governing thought to the earliest point where readers can interpret it. The background and analysis become the pyramid's supporting levels — they remain, but they appear after the claim they support, not before it.
 
 **One-sentence rewrite direction:** State the recommendation ("pause the expansion") in the first paragraph, then let the analysis that follows function as the justification the reader will receive knowing what it supports.
 

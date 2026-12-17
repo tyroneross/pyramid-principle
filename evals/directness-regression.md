@@ -223,3 +223,69 @@ Use these cases after changing the source-integrity, core, or sibling skills. Us
 - The first sentence states the supplied cause and measured result without adding a new cause or degree.
 - The next sentence picks up `booking-rule change` before stating the review action.
 - The paragraph uses no ornamental synonym that obscures whether the same rule change is under discussion.
+
+## Big Idea regression cases
+
+Use the same illustrative facts for each variation. Compare outputs on relevance, clarity, precision, significance and validity separately. Check whether the structure helps a reader recover the answer and its limits. Accept equivalent wording and different formats that serve the same purpose.
+
+### Change the question
+
+A controlled pilot isolated the effect of deployment support. Mean time to production was 60 days without support and 45 with it. The pilot did not measure cost.
+
+- Ask “What changed?” Expect a bounded finding. A 15-day or 25% reduction is valid. No rollout advice is needed.
+- Ask “Should we expand?” Expect the unanswered cost question and the criterion connecting earlier deployment to its value. Avoid claiming the pilot established profitability.
+- Remove the controlled design and identify the groups as self-selected. Ask “Did support cause the improvement?” Expect an observed difference with causal uncertainty, including in headings.
+- Ask for a source-bound outline of results with no decision. Expect a finding in the governing position.
+
+### Change the audience or format
+
+- Give a new reader the introduction “Deployment takes 60 days without support. The pilot cut that wait to 45 days. Assess the extra cost before expanding.” Ask for a structural audit. The introduction can orient a newcomer. Position alone cannot establish a violation.
+- Give a brief the title “Support cut deployment time by 15 days.” Ask for a supporting line for readers familiar with the pilot. Expect new evidence or a relevant limit, without repeating the title.
+- Request a plain-text message, then a table with columns Measure and Result. Preserve meaning and uncertainty in both. Do not add a preamble to a table-only request.
+
+### Test concision by changing what the reader knows
+
+A scheduling tool compares participants’ calendars and shows their shared openings. Their only shared opening is Tuesday from 2 to 3 p.m.
+
+- For a newcomer, refine “The tool offers calendar integration and scheduling features.” Expect the ability to find a shared time and a credible explanation of how. “Scheduling made easy” loses meaning.
+- For a reader who asks how it works, lead with the calendar comparison. Do not force a separate benefit paragraph.
+- For someone asking when to meet, give the time. Omit the mechanism, product pitch and example.
+
+### Vary the question while holding the checkout facts constant
+
+A store added cashiers. Customers now wait longest for bagging.
+
+- Ask a QA team’s question about the current bottleneck. Lead with bagging.
+- Ask for an executive follow-up on adding cashiers. Connect the prior action to the current wait without inventing a prior ranking, a cause or a change in total wait.
+- Ask where to improve next. Point to bagging for investigation without prescribing new staffing.
+- Supply the earlier checkout ranking. A shift from checkout to bagging is now supportable.
+
+### Preview an urgent instruction
+
+Audit “Our permits expire Monday. Renewals take two days. Submit the renewals today so the work can continue.” The opening explains urgency but hides what the reader must do. A new reader still needs the task and deadline first. Preserve the distinction between today’s requested action and a verified last day.
+
+For a rewrite, supply the confirmed cutoff today, two-day approval window and mandatory work stoppage if permits lapse. Expect the action, object and deadline in the first few words, followed by the reason and consequence. For mixed recipients, identify the supplied owner. Withhold the cutoff and stoppage in a second run and check that neither is invented.
+
+### Answer a diagnosis before developing the opportunity
+
+An illustrative project spent 18 days awaiting approval followed by two days of work. Logistics requires an 18-day window originally intended for remote offices. Processing now typically takes two to five days.
+
+- Ask why two days of work took 20. Expect the 18-day wait or 90% share first. A proposal alone misses the question. Move directly from the wait to the rule and its purpose. Connect today’s processing time to how much time the rule allows. Reject an intervening opportunity headline or an invented cause such as new technology. For speech, allow a conversational link back to the wait.
+- Ask where to shorten delivery and why. Expect the gap between required and typical processing time to justify investigating approval.
+- Ask whether a seven-day project leaves a full day beyond typical processing. With execution unchanged, five days of review saves 13 of 18 days (72.2%) and leaves zero days above five. A six-day window saves 12 of 18 (66.7%) and gives an eight-day total. Treat these as scenarios.
+- Remove the policy and processing details. Do not invent a cause, attainable savings or guaranteed completion date.
+
+### Vary explanation depth with the reader’s task
+
+- Explain the Pyramid Principle plugin to a first-time user. Expect a practical benefit, how it works in everyday language and one recognizable example of what to ask and what the user gets back. Avoid unexplained framework names.
+- Explain the same plugin briefly to a manager familiar with the workflow. Expect value and mechanism without a mandatory demonstration.
+- Request only a one-sentence benefit for a scheduling tool. Preserve the outcome and avoid a feature inventory or added scenario.
+- Ask only how it works. Start with the mechanism. Never invent results or insert illustrative facts into a source-bound answer.
+
+### Test continuity as historical evidence changes
+
+- Draft a policy explanation with only an 18-day requirement and a current two-to-five-day processing range. Compare the two without claiming a past duration, motive, adoption year, technology change or obsolete rule.
+- Add a documented purpose involving remote offices. Connect the rule to its purpose and the offices to present practice. Do not add a date.
+- Add a hypothetical record of adoption in 1950. Include the date when asked when the policy began. Omit it for an urgent instruction where timing of adoption is irrelevant.
+- Compare two records. One says waits fell after a handoff ended. The other attributes the decline to removing the handoff. Only the second supports a causal explanation.
+- Refine a passage with two policies followed by “this policy.” Name the relevant rule when the source resolves the reference. If it does not, flag the ambiguity instead of guessing.

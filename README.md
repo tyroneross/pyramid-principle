@@ -1,27 +1,57 @@
 # pyramid-principle
 
-Reports and memos bury the answer under background, so readers must reconstruct the argument and decisions stall. This plugin applies Barbara Minto's Pyramid Principle (answer first, MECE-grouped support) and keeps a separate source-integrity layer that requires a specific source, locator, and confidence for every fact. Your reader gets the decision in the first sentence and can trust every number under it.
+The Pyramid Principle plugin helps you turn scattered notes into a clear answer for your reader. It identifies the question your reader needs answered, puts the main point where they can find it and groups the evidence that supports it.
+
+For example, suppose your project took 20 days, including 18 days waiting for approval. Ask the plugin, “Explain to my manager why two days of work took 20 days.” It could open your update with **“The team spent 18 of the 20 days waiting for approval.”**
 
 ## Start here
 
-You do not type a command. Describe the writing task in plain language and the right skill loads itself: "draft this as an exec summary", "structure this report", "audit this memo for structure", "fact-check these claims first". The routing table below shows which phrasing reaches which skill.
+You do not type a command. Describe the writing task in plain language. The host uses skill descriptions to select guidance for requests such as "draft this as an exec summary", "structure this report", "audit this memo for structure", "fact-check these claims first". The routing table below shows which phrasing reaches which skill.
 
 To report a bug or request a feature: **`/pyramid-principle:submit-feedback`**.
 
 ## What it does
 
-This plugin packages Barbara Minto's Pyramid Principle and an optional source-integrity layer as six discrete, composable skills. The default path is the core plus one writing skill. Add source integrity when the work requires fact checking, material data, or strict source control.
+This plugin packages Barbara Minto's Pyramid Principle and an optional source-integrity layer as eight composable skills. Each writing or review skill includes the essential Big Idea principles. The full Big Idea skill also works independently. Add source integrity when the work requires fact checking, material data, or strict source control.
 
-## The 6 Skills
+## How the Big Idea guides a draft
+
+Concision starts with choosing the right idea. For example, “The app simplifies scheduling” is short. “See when everyone is free without asking each person. The app compares calendars to find shared openings” gives readers a benefit and a reason to believe it.
+
+The Big Idea governs the pyramid. It can appear in a heading, in the first sentence or after context the reader needs. The agent chooses the order and format that make the reasoning easiest to follow. [Compare openings for the same evidence and try the reusable prompt](skills/pyramid-big-idea/references/examples.md).
+
+[Read the six embedded principles](skills/pyramid-big-idea/SKILL.md#choose-what-matters) or [see the design decisions and optional orchestration plan](docs/skill-selection.md).
+
+## The 8 Skills
 
 | Skill | Role | Example triggers |
 |---|---|---|
 | `pyramid-source-integrity` | Fact checking, source validation, calculations, data scope, and claim handoff | "fact-check this", "use only these facts", "validate the data" |
+| `pyramid-big-idea` | Select, express and test the audience’s central insight | "find the takeaway", "what matters here?", "Big Idea" |
 | `pyramid-principle-core` | Canonical rule library: SCQA, MECE, deduction vs induction, vertical/horizontal logic | "minto", "pyramid principle", "SCQA", "MECE" |
 | `pyramid-short-form` | Emails, memos, exec summaries, one-pagers, BLUF notes | "write an email", "exec summary", "draft a memo" |
 | `pyramid-long-form` | Reports, briefs, research writeups, multi-section documents | "structure this report", "outline a brief", "write a whitepaper" |
 | `pyramid-presentation` | Deck storyline, slide headline hierarchy, data stories | "structure a deck", "slide flow", "ghost deck" |
 | `pyramid-audit` | Diagnostic critique of existing content against pyramid rules | "audit this", "review for structural clarity", "is this well-structured?" |
+| `pyramid-refine` | Review with proposed edits, original wording and reasons | "review and refine this memo", "show before and after" |
+
+## Review and refine
+
+In Claude Code, Codex or Antigravity, ask **Review and refine this draft** and supply the text. For a diagnosis alone, ask for a structural audit. All three hosts read the same eight skills. The selected model can change how the advice is worded.
+
+In Classic or Studio, open **Review and refine**, check the model and select **Run review**. This starts a separate model request. The review considers the main answer, reasons, narrative, slide headlines and points, and working pages. For structured pages it reads **My edits** and leaves the original essay and saved versions alone. It uses the attached audience, question and source material. Attach updated material first if it should inform the review.
+
+The model proposes up to 12 changes, ordered by accuracy, intent, relevance, clarity, precision and economy. Compare each passage, select useful changes and choose **Apply selected**. Dismissing keeps the current text. **Undo edit** restores the previous draft. In the text and page views, find Undo under **Tools**. The app rejects ambiguous, overlapping or stale replacements. Edits cannot change IDs, source excerpts, notes or saved alternatives. Check that revised claims still match the cited evidence.
+
+## Space and copy ideas
+
+Write Markdown in the draft body, or paste formatted text to convert common headings, emphasis, links, paragraphs and lists to editable Markdown. Use one blank line between ideas. Keep related evidence with its claim. **Preview and copy** shows the narrative, working pages, or slide headlines and points for the selected view.
+
+- **Formatted** copies HTML with paragraph and heading spacing, plus plain text for apps that request it. In Word, keep source formatting to retain spacing. The destination controls final appearance.
+- **Markdown** copies editable source including heading markers, links and emphasis.
+- **Plain text** keeps paragraph breaks and list markers without rich formatting.
+
+The preview uses a local copy of [Marked 17.0.5](workspace/vendor/marked-LICENSE.md) for tokenization and a limited renderer. Raw HTML displays as text. Images contribute their alternative text. Rich paste is intended for common document structures. It does not reproduce an entire Word layout, tracked changes or embedded media.
 
 ## Open the writing workspace
 
@@ -48,7 +78,7 @@ For OpenAI, use `https://api.openai.com/v1` and an available OpenAI model ID. Fo
 
 In the studio, **Generate structure** opens a focused panel. Choose **Topic** for an idea such as “Secret Lives of Birds,” or **My material** for notes and research. Select a model from the provider’s catalog or enter its ID. Choose a model that supports JSON Schema output; the OpenRouter catalog is filtered for this capability. Audience, question, and an answer to preserve are optional. Topic mode proposes a structure and alternative angles; choosing an angle generates a new proposal. **Research on the internet** is optional and currently uses OpenRouter web search before drafting. Retrieved source URLs and excerpts travel in the artifact’s `sourceText`, so JSON remains portable. Without research, topic suggestions are labeled unverified in the review and in each slide’s exported notes. The current draft changes only after **Use this draft**; **Undo** restores the previous draft. This is a model API connection; it does not invoke Claude Code or the Codex CLI.
 
-Only clicking **Suggest structure** in the studio or **Generate draft** in the classic view sends source material to the configured provider. The server loads the core and selected format skill, requests structured JSON, checks schema and source excerpts, then shows a review step. It never sends its API key to the browser. Model calls use your provider account and billing. Cancelling ends the local request; the provider may already have processed part of it.
+**Suggest structure**, **Generate draft** and **Run review** send material to the configured provider. The server loads the core and Big Idea with the selected format skill for drafting or the refinement skill for review, requests structured JSON, checks schema and source excerpts, then shows a review step. It never sends its API key to the browser. Model calls use your provider account and billing. Cancelling ends the local request; the provider may already have processed part of it.
 
 Source excerpts provide traceability to supplied text. They do not establish external truth, entailment, causation, or source-integrity approval. The structural review prompts check missing pieces and slide order; the author still reviews facts and logic before sharing. The workspace builds editable slide storylines and a preview, not PowerPoint files.
 
@@ -64,9 +94,9 @@ The supplied draft gets a separate browser workspace. Reload restores your edits
 
 The plugin keeps claim integrity separate from communication structure:
 
-1. For ordinary structure-only writing, `pyramid-principle-core` and one format skill build the artifact directly.
+1. For ordinary writing, the selected format skill includes the shared principles. Consult the full Big Idea or core skill for deeper analysis.
 2. When facts or data materially affect the output, `pyramid-source-integrity` first gives every data point a specific source and locator, confidence level, and confidence reason.
-3. The core and format skill structure the cleared content. A source-integrity recheck then removes or corrects unsupported additions.
+3. Big Idea selects the governing claim. The core and format skill structure the cleared content. A source-integrity recheck then removes or corrects unsupported additions.
 
 Strict trace mode is optional. Use it for `use only these facts`, audit-ready or high-risk work, conflicting sources, or separate verification around a smaller drafting model. It adds claim IDs, a source register, and trace tags. Deterministic tools should verify material calculations.
 
@@ -107,7 +137,7 @@ The plugin can check consistency with supplied material, require source and conf
 
 ## Status
 
-Composable Codex + Claude packaging. 6 source anchors ship today; additional anchors planned next. The plugin manifests omit `version` by design — Claude Code resolves the installed version to the git commit SHA, so every push ships and no hand-pinned number can go stale. `package.json` carries the npm version.
+Claude Code and Codex load `skills/` from their plugin manifests. Antigravity uses `.antigravity-plugin/plugin.json` and the same directory. Build a clean local install from the package with `npm pack`, extract the archive and run `agy plugin validate <extracted-package-directory> --strict` before `agy plugin install <extracted-package-directory>`. The workspace uses the selected provider's model ID and requires JSON Schema support. The host plugins use their host's model directly.
 
 ## License
 

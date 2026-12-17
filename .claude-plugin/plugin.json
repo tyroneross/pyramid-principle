@@ -1,6 +1,6 @@
 {
   "name": "pyramid-principle",
-  "description": "Reports and memos bury the answer under background, so readers must reconstruct the argument and decisions stall. This plugin applies Barbara Minto's Pyramid Principle (answer first, MECE-grouped support) and keeps a separate source-integrity layer that requires a specific source, locator, and confidence for every fact. Your reader gets the decision in the first sentence and can trust every number under it.",
+  "description": "Find the Big Idea your audience needs, organize its support with the Pyramid Principle and choose a clear opening and format. Check the strength of claims against their sources.",
   "author": {
     "name": "Tyrone Ross",
     "url": "https://github.com/tyroneross"

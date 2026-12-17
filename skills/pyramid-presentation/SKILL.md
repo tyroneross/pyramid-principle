@@ -1,12 +1,25 @@
 ---
 name: pyramid-presentation
-description: Builds a presentation storyline with slide-by-slide assertion headlines using the pyramid principle. Use when the user wants a deck, slides, ghost deck, or talk structured or outlined. Not for critiquing an existing deck without rewriting it; use `pyramid-audit` instead.
+description: Use when asked to create a slide storyline, slide headlines, deck, ghost deck or presentation, including headlines only.
 user-invocable: false
 ---
 
 # Pyramid Presentation
 
+<!-- shared principles -->
+## Choose what matters
+
+- Answer the audience’s real question. Choose the most consequential claim the evidence supports.
+- Lead with what readers can accomplish. A one-line pitch can stop there. For an explanation, show how it works in plain language. If a newcomer might still wonder how to use it, show one familiar task and the result.
+- Turn numbers into insight. Lead a diagnosis with the measured result. Follow the question it raises into the explanation. Carry a clear subject from one sentence to the next, then add the new point. Use documented history when it explains a change or why a rule exists. Never fill a gap with an invented date, motive, past condition or cause. Distinguish observed results from potential gains.
+- Choose the opening for the reader’s task. Lead with the current constraint for diagnosis, the prior change for a follow-up, or the next step for improvement. When readers must act, make the first few words tell them what to do and by when. Then explain why and what happens if they wait.
+- Separate what happened from what to do next. If evidence is missing, identify the condition or validation needed before committing.
+- Group support under the claim it explains. Choose the simplest structure and formatting that reveal those relationships. Cut unnecessary ideas before trimming words.
+<!-- end shared principles -->
+
 ## Purpose
+
+Decide what the audience should learn from the slide. For a decision slide, the headline can state what benefit must justify which cost. Put the measured result beneath it when it supports that question. Make the visual evidence and headline convey the same relationship. Use a chart for a pattern, aligned values for lookup or a short example for an unfamiliar mechanism when that helps more than text alone. Keep qualifications visible.
 
 Produce a presentation storyline whose assertion headlines carry the argument. Load `pyramid-principle-core` for structure and direct language. Add a `pyramid-source-integrity` check when facts or data materially affect the output; receive a claim packet only when strict trace mode applies.
 
@@ -27,6 +40,7 @@ Hand off when:
 - the artifact is a prose report or multi-section document → `pyramid-long-form`
 - the artifact is an email, memo, or one-pager → `pyramid-short-form`
 - the user wants an existing deck diagnosed → `pyramid-audit`
+- the writer wants a review with proposed revisions → `pyramid-refine`
 - the user wants the framework explained → `pyramid-principle-core`
 
 ## Identify the Inputs
@@ -58,7 +72,7 @@ The agent performs these steps in order:
 3. **Write support headlines from cleared material.** Every support headline uses a fact or qualified inference permitted by the source-integrity ledger.
 4. **Group same-role peers.** Every peer headline answers the same parent question and performs the same logical role. Group reasons with reasons, findings with findings, evidence with evidence, and steps with steps. Different topics may remain peers when one accurate role label describes all of them. (`minto-p96-mece`)
 5. **Choose one logical order per peer set.** Use deductive, chronological, structural, or comparative order according to what the set represents. Do not mix order rules within one set. (`minto-p5-pyramid-sorting`, `minto-p63-deduction-induction`)
-6. **Make one point per slide.** Each headline states one claim the audience can agree or disagree with. Split only when a headline makes more than one point; do not split solely to meet a word limit.
+6. **Make one point per slide.** Each substantive headline states one defensible takeaway. Preserve a requested title, discussion question or navigation label where it serves that distinct purpose. Split only when a headline makes more than one point; do not split solely to meet a word limit.
 7. **Use the necessary number of slides.** Do not add slides to reach a preferred count or remove supported points to meet a limit. Regroup when a flat sequence becomes difficult to follow.
 
 ## Use the Source-Integrity Handoff
@@ -90,7 +104,7 @@ The agent checks the storyline internally and fixes any failure:
 4. Every peer set answers one parent question and performs one role.
 5. The headline track remains understandable without slide bodies.
 6. Each slide makes one point, and the sequence uses a valid logical order.
-7. Each headline uses specific nouns and active verbs, and each support headline repeats or resolves the key term in its parent claim.
+7. Each substantive headline uses precise language, and each support headline repeats or resolves the key term in its parent claim.
 8. No example terminology, unsupported content, framework labels, or self-check appears.
 9. The response matches the requested depth and contains no extra drafting commentary.
 
@@ -98,9 +112,9 @@ The agent checks the storyline internally and fixes any failure:
 
 - `references/storyline-patterns.md` — deck patterns; slide numbers and facts are illustrative only
 - `references/slide-headline-rules.md` — assertion-headline diagnostics and examples
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-source-integrity/SKILL.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/scqa-pattern.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/mece-grouping.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/vertical-horizontal-logic.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/rules-of-pyramid.md`
-- `${CLAUDE_PLUGIN_ROOT}/docs/source-anchors.md`
+- `../pyramid-source-integrity/SKILL.md`
+- `../pyramid-principle-core/references/scqa-pattern.md`
+- `../pyramid-principle-core/references/mece-grouping.md`
+- `../pyramid-principle-core/references/vertical-horizontal-logic.md`
+- `../pyramid-principle-core/references/rules-of-pyramid.md`
+- `../../docs/source-anchors.md`

@@ -1,12 +1,25 @@
 ---
 name: pyramid-long-form
-description: Drafts or restructures a multi-section document (report, brief, proposal, whitepaper, strategy doc, research writeup) using the Pyramid Principle. Use when the user wants a new document built or an existing one reorganized. Not for critiquing a draft without rewriting it; use `pyramid-audit` instead. Not for single-page notes under 500 words; use `pyramid-short-form` instead.
+description: Use when asked to outline a report, structure a proposal, write a multi-section brief or reorganize a long document. For diagnosis alone use pyramid-audit.
 user-invocable: false
 ---
 
 # Pyramid Long-Form
 
+<!-- shared principles -->
+## Choose what matters
+
+- Answer the audience’s real question. Choose the most consequential claim the evidence supports.
+- Lead with what readers can accomplish. A one-line pitch can stop there. For an explanation, show how it works in plain language. If a newcomer might still wonder how to use it, show one familiar task and the result.
+- Turn numbers into insight. Lead a diagnosis with the measured result. Follow the question it raises into the explanation. Carry a clear subject from one sentence to the next, then add the new point. Use documented history when it explains a change or why a rule exists. Never fill a gap with an invented date, motive, past condition or cause. Distinguish observed results from potential gains.
+- Choose the opening for the reader’s task. Lead with the current constraint for diagnosis, the prior change for a follow-up, or the next step for improvement. When readers must act, make the first few words tell them what to do and by when. Then explain why and what happens if they wait.
+- Separate what happened from what to do next. If evidence is missing, identify the condition or validation needed before committing.
+- Group support under the claim it explains. Choose the simplest structure and formatting that reveal those relationships. Cut unnecessary ideas before trimming words.
+<!-- end shared principles -->
+
 ## Purpose
+
+Plan the reader’s path from the central insight through natural follow-up questions. Let the heading and opening complement each other. A reader scanning headings should see the argument or find the needed detail without missing a decisive condition.
 
 Structure or draft a multi-section professional document. Load `pyramid-principle-core` for structure and direct language. Add a `pyramid-source-integrity` check when facts or data materially affect the output; receive a claim packet only when strict trace mode applies.
 
@@ -21,6 +34,7 @@ Hand off when:
 - the artifact is an email, Slack update, executive summary, or one-pager → `pyramid-short-form`
 - the artifact is a deck or presentation storyline → `pyramid-presentation`
 - the user wants existing writing diagnosed → `pyramid-audit`
+- the writer wants a review with proposed revisions → `pyramid-refine`
 - the user wants the framework explained → `pyramid-principle-core`
 
 ## Identify the Inputs
@@ -51,16 +65,16 @@ When the user requests a source-bound outline or says to use only supplied facts
 - do not add a section merely because it is common in that document type;
 - place a requested but unverified expected result under `Evidence limits`, not in the storyline as a prediction.
 
-The source-bound outline starts with the actual title and decision sentence, then uses only asserted section headings with their supplied facts. It may end with one `Evidence limits` section. It must not print the drafting labels `Title`, `Governing Thought`, `Fact`, `Inference`, `Decision`, `Rationale`, or `End of Outline`.
+By default a source-bound outline opens with the title and governing finding or decision, followed by section claims and their supplied facts. It may end with one `Evidence limits` section. It must not print the drafting labels `Title`, `Governing Thought`, `Fact`, `Inference`, `Decision`, `Rationale`, or `End of Outline`.
 
 Unless the cleared claim set supplies their content, the agent must not create sections named or serving as `Introduction`, `Implementation`, `Expected Outcomes`, `Benefits`, `Next Steps`, or `Conclusion`.
 
 If the cleared decision includes an intervention whose effect remains unverified, state the intervention in the decision sentence only. Put the missing outcome evidence under `Evidence limits` rather than creating a benefits section.
 
-Use this final syntax for a source-bound outline:
+For a source-bound outline without a specified template, adapt this Markdown pattern to the reader’s needs:
 
 - first line: a Markdown `#` title with no `Title` label;
-- second paragraph: the supplied decision sentence with no `Governing Thought`, `Governing Claim`, or `Decision` label;
+- opening: any essential orientation and the governing finding or supplied decision with no `Governing Thought`, `Governing Claim`, or `Decision` label;
 - remaining `##` sections: source-backed claims and their supplied facts;
 - optional final `## Evidence limits` section;
 - stop after the final section without an `End of Outline` label.
@@ -81,7 +95,7 @@ The agent completes the architecture before drafting prose:
 
 When the user requests prose, the agent:
 
-1. opens each section with the claim that section establishes;
+1. states each section’s claim where readers can understand it, avoiding repetition when the heading already carries it;
 2. places source-backed evidence and explanation beneath that claim;
 3. keeps each paragraph tied to one outline node;
 4. uses transitions only when they clarify the logical relationship between peer sections;
@@ -101,7 +115,7 @@ Treat examples as structural patterns. Do not copy their names, facts, terminolo
 For an unannotated outline:
 
 - state the actual governing claim near the top without labeling it `Governing Thought`;
-- use asserted section headings, not topic labels;
+- prefer asserted section headings for an argument and descriptive headings for lookup;
 - place only the facts or qualified interpretations that support each heading beneath it;
 - state a source limitation when an aggregate fact cannot support a narrower attribution;
 - include an ask, next step, or expected result only when supplied or requested.
@@ -113,7 +127,7 @@ For a source-bound outline, stop after the final source-backed section. Do not a
 The agent checks the architecture and requested artifact internally and fixes any failure:
 
 1. The cleared governing thought answers the reader question before body support.
-2. Every heading is a claim supported by material beneath it.
+2. Every heading accurately locates its material. Every asserted heading has support beneath it.
 3. The post-draft source-integrity check approves every factual statement, heading, table entry, and number.
 4. No structural rewrite changes a claim's scope, status, or certainty.
 5. Every peer set answers one parent question, performs one role, and uses one logical order.
@@ -126,9 +140,9 @@ The agent checks the architecture and requested artifact internally and fixes an
 
 - `references/report-skeleton.md` — detailed document patterns; use structure only
 - `references/key-line-examples.md` — grouping examples; never use their facts as task evidence
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-source-integrity/SKILL.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/rules-of-pyramid.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/scqa-pattern.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/vertical-horizontal-logic.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/pyramid-principle-core/references/mece-grouping.md`
-- `${CLAUDE_PLUGIN_ROOT}/docs/source-anchors.md`
+- `../pyramid-source-integrity/SKILL.md`
+- `../pyramid-principle-core/references/rules-of-pyramid.md`
+- `../pyramid-principle-core/references/scqa-pattern.md`
+- `../pyramid-principle-core/references/vertical-horizontal-logic.md`
+- `../pyramid-principle-core/references/mece-grouping.md`
+- `../../docs/source-anchors.md`
