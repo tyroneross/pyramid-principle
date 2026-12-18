@@ -14,3 +14,7 @@ node_modules/
 .ibr/browser-server*
 .ibr/operations.json
 .ibr/sessions/
+
+# Generated Antigravity distribution for Agent Astronomer
+/plugins/antigravity/
+/plugins/.pyramid-stage.*/
