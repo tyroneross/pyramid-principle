@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "title": "Reuse one argument across writing formats",
+  "audience": "Authors preparing multiple deliverables",
+  "question": "How can we keep slides, reports and short updates consistent?",
+  "answer": "Save the argument once in the project and adapt it to each audience.",
+  "nodes": [
+    {
+      "id": "structure",
+      "parent": null,
+      "claim": "A shared map keeps each reason connected to the main answer.",
+      "quote": ""
+    },
+    {
+      "id": "order",
+      "parent": "structure",
+      "claim": "Reordering a slide leaves the original argument intact.",
+      "quote": ""
+    },
+    {
+      "id": "depth",
+      "parent": null,
+      "claim": "Each format can use a different level of detail.",
+      "quote": ""
+    },
+    {
+      "id": "brief",
+      "parent": "depth",
+      "claim": "A short update can stop at the main reasons.",
+      "quote": ""
+    },
+    {
+      "id": "report",
+      "parent": "depth",
+      "claim": "A report can develop the supporting points in each section.",
+      "quote": ""
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { mountArgument } from './argument-editor.mjs';
 import { mountCopy } from './copy-dialog.mjs';
 import { mountRefine } from './refine-dialog.mjs';
 import { mountTextReview } from './text-review.mjs';
@@ -9,7 +10,15 @@ import { seededWorkspace } from './bootstrap.mjs';
 const $ = id => document.getElementById(id);
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const id = () => crypto.randomUUID();
-let key = 'pyramid-workspace-v1';
+async function mapRequest(input) {
+  const response = await fetch('/api/arguments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error);
+  return result;
+}
+const projectInfo = await mapRequest({action:'list'}).catch(error => ({ error: error.message }));
+const projectKey = projectInfo.legacyDrafts ? '' : projectInfo.project;
+let key = 'pyramid-workspace-v1' + (projectKey ? ':' + projectKey : '');
 let storyView = 'storyline';
 let proposedPages;
 let canPersist = true;
@@ -216,7 +225,7 @@ document.querySelectorAll('[data-format]').forEach(button => button.addEventList
   format = button.dataset.format; selectedId = draft().cards[0]?.id; render();
 }));
 // One undo snapshot per field-edit session; browser-native undo remains available inside fields.
-document.addEventListener('focusin', event => { if (!restoringFocus && !event.target.closest('#refine-dialog') && event.target.matches('input:not([type="file"]),textarea,select,[contenteditable="plaintext-only"]')) checkpoint(); });
+document.addEventListener('focusin', event => { if (!restoringFocus && !event.target.closest('#refine-dialog, #argument-editor') && event.target.matches('input:not([type="file"]),textarea,select,[contenteditable="plaintext-only"]')) checkpoint(); });
 for (const [element, field] of [['source', 'sourceText'], ['audience', 'audience'], ['question', 'question'], ['intended-answer', 'answer']]) {
   $(element).addEventListener('input', () => { brief()[field] = $(element).value; persist(); });
 }
@@ -486,7 +495,7 @@ try {
   const seed = await response.json();
   if (seed) {
     proposedPages=seed.draft.pages;
-    const state = seededWorkspace(seed, name => { try { return JSON.parse(localStorage.getItem(name)); } catch { throw Error('Your saved draft could not load. It has been kept; export or recover it before replacing it.'); } });
+    const state = seededWorkspace(projectKey ? { ...seed, id: projectKey + ':' + seed.id } : seed, name => { try { return JSON.parse(localStorage.getItem(name)); } catch { throw Error('Your saved draft could not load. It has been kept; export or recover it before replacing it.'); } });
     key = state.key; drafts = state.drafts; briefs = state.briefs; example = state.example; format = state.format; storyView = state.view; selectedId = draft().cards[0]?.id;
     persist();
   }
@@ -498,3 +507,18 @@ try {
 }
 const requestedView=new URL(location.href).searchParams.get('view');if(requestedView==='text')storyView='narrative';else if(requestedView==='pages')storyView='pages';
 render(); connect();
+mountArgument({
+  projectInfo, draft, notify, isExample: () => example[format],
+  request: input => mapRequest({ ...input, project: projectInfo.project }),
+  apply(next) {
+    if (generation || !canPersist) throw Error('Finish generation or reload the workspace before applying.');
+    checkpoint();
+    drafts[format] = next;
+    delete briefs[format];
+    selectedId = next.cards[0]?.id;
+    storyView = format === 'presentation' ? 'storyline' : 'narrative';
+    updated();
+    render();
+    notify('Outline applied. Undo restores the previous draft.');
+  }
+});

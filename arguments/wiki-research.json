@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "title": "How to maintain a research wiki",
+  "audience": "Wiki authors and research agents",
+  "question": "How can a wiki grow while keeping summaries accurate and useful?",
+  "answer": "Expand downward for depth, connect horizontally for context, synthesize upward for understanding, and update over time for accuracy.",
+  "nodes": [
+    {
+      "parent": null,
+      "quote": "The hierarchy provides navigation, article structure provides depth, and the graph provides context.",
+      "id": "organize",
+      "claim": "Give readers a path from a broad subject to a specific question."
+    },
+    {
+      "parent": "organize",
+      "quote": "AI → Infrastructure → Networking",
+      "id": "taxonomy",
+      "claim": "Use categories to navigate from AI to infrastructure to networking."
+    },
+    {
+      "parent": "organize",
+      "quote": "",
+      "id": "template",
+      "claim": "Start each article with a common structure and adapt it to the subject."
+    },
+    {
+      "parent": null,
+      "quote": "",
+      "id": "relationships",
+      "claim": "Link topics that explain one another across categories."
+    },
+    {
+      "parent": "relationships",
+      "quote": "Networking → enables → Distributed training",
+      "id": "training",
+      "claim": "Connect AI networking to the distributed training it enables."
+    },
+    {
+      "parent": null,
+      "quote": "",
+      "id": "growth",
+      "claim": "Expand the wiki according to what the new information adds."
+    },
+    {
+      "parent": "growth",
+      "quote": "",
+      "id": "article",
+      "claim": "Promote a section to an article when it stands alone and has enough support."
+    },
+    {
+      "parent": "growth",
+      "quote": "",
+      "id": "reuse",
+      "claim": "Link to a shared article when several subjects need the same explanation."
+    },
+    {
+      "parent": null,
+      "quote": "",
+      "id": "maintain",
+      "claim": "Track evidence at the claim level so editors know which conclusions to revisit."
+    },
+    {
+      "parent": "maintain",
+      "quote": "",
+      "id": "provenance",
+      "claim": "Record sources, confidence and verification dates for individual claims."
+    },
+    {
+      "parent": "provenance",
+      "quote": "",
+      "id": "independence",
+      "claim": "Count independent sources separately from repeated reports."
+    },
+    {
+      "parent": "maintain",
+      "quote": "",
+      "id": "contradictions",
+      "claim": "Investigate conflicting evidence and qualify affected claims."
+    },
+    {
+      "parent": "maintain",
+      "quote": "Update the article and affected parent summaries",
+      "id": "propagate",
+      "claim": "Revisit parent summaries when a conclusion changes."
+    },
+    {
+      "parent": "maintain",
+      "quote": "Do summaries preserve the essential meaning and qualifications?",
+      "id": "quality",
+      "claim": "Check whether summaries retain essential qualifications."
+    }
+  ]
+}

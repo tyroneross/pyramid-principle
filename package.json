@@ -6,6 +6,7 @@
   "scripts": {
     "sync:principles": "node workspace/sync-principles.mjs",
     "workspace": "node workspace/server.mjs",
+    "argument": "node workspace/map-cli.mjs",
     "test": "node --test workspace/*.test.mjs"
   },
   "engines": {
@@ -46,6 +47,8 @@
     "docs/",
     "evals/host-routing.md",
     "workspace/",
+    "arguments/shared-writing.json",
+    "arguments/wiki-research.json",
     "README.md",
     "LICENSE"
   ],

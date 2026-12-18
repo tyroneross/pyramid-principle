@@ -46,3 +46,7 @@ Optional Codex rule:
 > For requested writing deliverables, read the matching installed skill before answering, even for two sentences. Use pyramid-short-form for new messages and updates, pyramid-refine for edits, pyramid-audit for critique without rewriting, pyramid-long-form for reports and pyramid-presentation for decks. Skip ordinary replies, math and code. Use the listed skill path.
 
 See the [live routing checks](../evals/host-routing.md) for prompts and acceptance criteria.
+
+## Shared arguments
+
+Use the requested format skill for a deliverable from a [project argument](argument-maps.md). For example, turn a saved map into slides with `pyramid-presentation`. For a critique of its reasoning without edits, use `pyramid-audit`. The lead writing skill [syncs the map](skill-map-sync.md) automatically for drafts and revisions in a project repo. A format change alone preserves the underlying hierarchy. An audit, fact check or framework explanation alone makes no writes.

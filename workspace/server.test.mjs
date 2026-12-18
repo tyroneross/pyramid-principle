@@ -23,7 +23,8 @@ test('generation uses the actual format skill and structured schema, retaining o
     assert.match(request.messages[0].content, format === 'presentation' ? /Pyramid Presentation/ : format === 'short-form' ? /Pyramid Short-Form/ : /Pyramid Long-Form/);
     assert.match(request.messages[0].content, /one complete sentence that states a point of view and conveys what's at stake/);
     const bigIdea = await readFile(new URL('../skills/pyramid-big-idea/SKILL.md', import.meta.url), 'utf8');
-    assert.equal(request.messages[0].content.split(bigIdea).length, 2);
+    assert.doesNotMatch(request.messages[0].content, /map-cli|skill-map-sync/);
+    assert.equal(request.messages[0].content.split(bigIdea.replace(/<!-- host sync -->[\s\S]*?<!-- end host sync -->/, '')).length, 2);
     assert.equal(request.messages[0].content.split('## Choose what matters').length, 2);
     const priorities = request.messages[0].content.split('## Editorial priorities')[1].split('## Direct Language')[0];
     const checks = [...priorities.matchAll(/^\d+\. \*\*(\w+)\.\*\*/gm)].map(match => match[1]);

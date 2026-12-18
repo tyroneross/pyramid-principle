@@ -205,3 +205,9 @@ Portable JSON may include optional `pages: [{id,title,sections:[{id,level,headin
 
 
 **Text review** shows Current, Proposed and My edits with the same heading groups as Pages. Editing Current or Proposed creates a recoverable local copy; **Save as alternative** stores a named, independent option. Multiple alternatives can be selected, edited into further options, or explicitly used in Pages. Original source versions stay available. Browser recovery and Save JSON include copy drafts and every saved alternative. Company/date metadata uses compact spacing, paragraphs have smaller gaps than sections, and both editing views share that text rendering.
+
+## Share an argument across formats
+
+In a Git project, the lead writing skill [saves the argument automatically](docs/skill-map-sync.md) using Node and the host shell. The workspace is optional. Draft a report, adapt it for slides and shorten it for email using the same topic file. See the [wiki research example](arguments/wiki-research.json). Skill instructions depend on the host executing them. The CLI verifies writes and rejects stale revisions. It runs only when invoked.
+
+Run `npm run workspace -- --project /absolute/path/to/project` and open **Argument map** to organize claims, save them in the project's `arguments/` directory and apply them to slides, long writing or short writing. [How to use project maps](docs/argument-maps.md)

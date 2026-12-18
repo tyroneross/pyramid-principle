@@ -1,3 +1,4 @@
+import { projectStore } from './argument-store.mjs';
 import { principlesBlock } from './principles.mjs';
 import { reviewSchema, validateReview, validateReviewInput, priorities } from './refine.mjs';
 import http from 'node:http';
@@ -10,7 +11,7 @@ import { supportsResearch, listModels, researchTopic } from './research.mjs';
 
 const root = new URL('../', import.meta.url);
 const staticFiles = new Map([['/review-options.mjs',['review-options.mjs','text/javascript']],['/body-copy.mjs',['body-copy.mjs','text/javascript']],['/text-review.mjs',['text-review.mjs','text/javascript']],['/pages.mjs',['pages.mjs','text/javascript']],['/page-editor.mjs',['page-editor.mjs','text/javascript']],['/bootstrap.mjs', ['bootstrap.mjs', 'text/javascript']],['/reorder.mjs', ['reorder.mjs', 'text/javascript']], ['/colors', ['colors.html', 'text/html']], ['/palettes.css', ['palettes.css', 'text/css']], ['/studio', ['studio.html', 'text/html']], ['/studio.css', ['studio.css', 'text/css']], ['/studio.mjs', ['studio.mjs', 'text/javascript']], ['/review', ['review.html', 'text/html']], ['/', ['index.html', 'text/html']], ['/styles.css', ['styles.css', 'text/css']], ['/app.mjs', ['app.mjs', 'text/javascript']], ['/artifact.mjs', ['artifact.mjs', 'text/javascript']]]);
-for (const file of ['refine.mjs', 'refine-dialog.mjs', 'markdown.mjs', 'copy-dialog.mjs', 'vendor/marked.mjs']) staticFiles.set('/' + file, [file, 'text/javascript']);
+for (const file of ['argument.mjs', 'argument-editor.mjs', 'refine.mjs', 'refine-dialog.mjs', 'markdown.mjs', 'copy-dialog.mjs', 'vendor/marked.mjs']) staticFiles.set('/' + file, [file, 'text/javascript']);
 const INPUT_LIMIT = 1024 * 1024; // one MiB protects the local HTTP body, never silently truncates source
 const exportRoot = new URL('.pyramid-workspace/exports/', root);
 const bigIdeaInstructions = `Write each newly proposed main answer and topic angle as one complete sentence that states a point of view and conveys what's at stake for this audience. Preserve any author-supplied main answer verbatim. Make a requested decision explicit. A finding can express the consequence in its main clause. If stakes are missing, keep the claim grounded. Ask in card notes only when the gap matters. Treat the answer field as the governing thought, independent of where it appears in the prose. Use only formatting supported by each field.
@@ -29,7 +30,11 @@ export function modelConfig(env = process.env) {
 async function instructions(format) {
   const files = ['pyramid-principle-core', 'pyramid-big-idea', `pyramid-${format}`];
   const skills = await Promise.all(files.map(name => readFile(new URL(`skills/${name}/SKILL.md`, root), 'utf8')));
-  return skills.map((text, i) => files[i] === 'pyramid-big-idea' ? text : text.replace(principlesBlock, '')).join('\n\n');
+  // Provider prompts have no filesystem tools. Only the host skill runs project sync.
+  return skills.map((text, i) => {
+    const prompt = text.replace(/<!-- host sync -->[\s\S]*?<!-- end host sync -->/, '');
+    return files[i] === 'pyramid-big-idea' ? prompt : prompt.replace(principlesBlock, '');
+  }).join('\n\n');
 }
 
 async function requestJSON(config, model, name, outputSchema, messages, fetchImpl, signal) {
@@ -113,7 +118,7 @@ export async function generateDraft(input, config, { fetchImpl = fetch, signal }
   return { draft, model, recommendations, sources, proposalOnly };
 }
 
-export function createServer({ config = modelConfig(), fetchImpl = fetch, exportDirectory = exportRoot, initialArtifact = null, workspaceId = null } = {}) {
+export function createServer({ store = null, legacyDrafts = false, config = modelConfig(), fetchImpl = fetch, exportDirectory = exportRoot, initialArtifact = null, workspaceId = null } = {}) {
   const bootstrap = initialArtifact ? { id: workspaceId || createHash('sha256').update(JSON.stringify(validateArtifact(initialArtifact))).digest('hex'), draft: validateArtifact(initialArtifact) } : null;
   return http.createServer(async (req, res) => {
     const expectedHost = `127.0.0.1:${req.socket.localPort}`;
@@ -145,7 +150,7 @@ export function createServer({ config = modelConfig(), fetchImpl = fetch, export
       catch { send(500, { error: 'A workspace file is missing. Check the installation.' }); }
       return;
     }
-    if (req.method !== 'POST' || !['/api/generate', '/api/refine', '/api/save'].includes(path)) return send(404, { error: 'Not found.' });
+    if (req.method !== 'POST' || !['/api/arguments', '/api/generate', '/api/refine', '/api/save'].includes(path)) return send(404, { error: 'Not found.' });
     if (req.headers.origin !== origin || !req.headers['content-type']?.startsWith('application/json')) return send(403, { error: 'Generate drafts from the workspace browser only.' });
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 180000);
@@ -160,6 +165,10 @@ export function createServer({ config = modelConfig(), fetchImpl = fetch, export
       }
       let input;
       try { input = JSON.parse(Buffer.concat(chunks).toString()); } catch { return send(400, { error: 'The request is not valid JSON.' }); }
+      if (path === '/api/arguments') {
+        if (!store) return send(400, { error: 'Start the workspace with --project pointing to a Git checkout.' });
+        return send(200, { ...await store(input), legacyDrafts });
+      }
       if (path === '/api/save') {
         validateArtifact(input);
         const name = `${(input.title || 'pyramid-draft').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0,60).replace(/-$/, '')}-${randomUUID()}.json`;
@@ -183,7 +192,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const draftFile = draftIndex >= 0 ? process.argv[draftIndex + 1] : process.env.PYRAMID_DRAFT_FILE;
   if (draftIndex >= 0 && (!draftFile || draftFile.startsWith('--'))) throw Error('Provide a JSON draft after --draft.');
   const initialArtifact = draftFile ? validateArtifact(JSON.parse(await readFile(resolve(draftFile), 'utf8'))) : null;
-  const server = createServer({ initialArtifact, workspaceId: draftFile ? createHash('sha256').update(resolve(draftFile)).digest('hex') : null });
+  const projectIndex = process.argv.indexOf('--project');
+  const project = projectIndex < 0 ? process.env.INIT_CWD || process.cwd() : process.argv[projectIndex + 1];
+  if (!project || project.startsWith('--')) throw Error('Provide a Git checkout after --project.');
+  let store;
+  try { store = projectStore(project); }
+  catch (error) {
+    if (projectIndex >= 0) throw error;
+    console.warn('No project repository found. Argument storage disabled.');
+  }
+  const server = createServer({ store, legacyDrafts: resolve(project) === fileURLToPath(root).slice(0,-1), initialArtifact, workspaceId: draftFile ? createHash('sha256').update(resolve(draftFile)).digest('hex') : null });
   server.on('error', error => { console.error(error.code === 'EADDRINUSE' ? `Port ${port} is in use. Set PYRAMID_PORT to another port.` : 'Workspace server could not start.'); process.exitCode = 1; });
   server.listen(port, '127.0.0.1', () => console.log(`Pyramid workspace: http://127.0.0.1:${port}`));
 }

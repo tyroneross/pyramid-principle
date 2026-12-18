@@ -189,3 +189,25 @@ dialog { background:var(--surface); color:var(--text); border:1px solid var(--li
 #copy-dialog article :is(th,td) { border:1px solid #aaa; padding:5pt; text-align:left; vertical-align:top; }
 #copy-dialog article>div>:first-child { margin-top:0; }
 #copy-dialog article>div>:last-child { margin-bottom:0; }
+
+/* Project argument editor */
+.formatbar { flex-wrap:wrap }
+#argument-editor { width:min(58rem,96vw); max-height:92dvh; padding:clamp(12px,3vw,28px); overflow:auto; overflow-wrap:anywhere; font-size:1rem; color:var(--text); background:var(--surface) }
+#argument-editor fieldset { border:0; padding:0; margin:0; min-width:0 }
+#argument-editor :is(h2,h3) { font-size:1.15rem; margin-right:auto }
+#argument-editor label { font-size:.9rem; margin:0 0 .8rem; min-width:0 }
+#argument-editor :is(select,textarea,input,button) { font-size:1rem; min-width:0; min-height:44px; max-width:100%; white-space:normal; margin-top:4px }
+#argument-editor :is(input,textarea,select) { font-weight:400 }
+#argument-editor p { color:var(--muted); font-size:.9rem; margin:.6rem 0 }
+#argument-editor [role=status] { position:sticky; bottom:0; background:var(--surface); font-weight:600 }
+.map-row { display:flex; gap:.45rem; flex-wrap:wrap; align-items:center; margin-bottom:.7rem }
+.map-row select { flex:1 1 11rem }
+.map-meta,.map-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:1rem }
+#argument-editor [data-id=tree] { max-height:25rem; overflow:auto; padding:6px; margin-bottom:.75rem; background:var(--panel); border-radius:8px }
+#argument-editor [data-depth] { text-align:left; display:block; width:100%; border-color:transparent; background:transparent; font-weight:400 }
+#argument-editor [data-depth="2"] { padding-left:1.5rem }
+#argument-editor [data-depth="3"] { padding-left:2.25rem }
+#argument-editor [data-depth="4"] { padding-left:3rem }
+#argument-editor [aria-pressed=true] { background:var(--tint); color:var(--accent); border-color:var(--accent); font-weight:600 }
+@media(max-width:42rem) { .map-meta,.map-grid { grid-template-columns:minmax(0,1fr) } }
+@media(min-width:760px) { #export { min-width:9rem } }

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Writing skills now create and update project maps from the shell, preserve omitted branches and flag affected conclusions for review.
+
+- Save a [shared argument map](docs/argument-maps.md) in the project repository and use it for slides, reports and short writing.
+
 - Route brief status updates and register writing skills for Cursor. [Check automatic selection](evals/host-routing.md) with unprompted tasks and an unrelated control.
 
 - Choose wording by purpose. Use action verbs for controls and instructions, concise topics for headings and measured changes for results. [Routing examples](docs/wording-routes.md) cover editing, audits, drafting and verification. Preserve required text.
