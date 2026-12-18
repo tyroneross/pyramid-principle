@@ -170,3 +170,41 @@ The plugin helps you turn scattered notes into a clear answer. It identifies wha
 Suppose your notes say that a project took 20 days, including 18 days waiting for approval. Ask the plugin, “Explain to my manager why two days of work took 20 days.” It could open the update with “The team spent 18 of the 20 days waiting for approval.”
 
 The example gives the reader a request they can adapt and shows what they would get back. Omit it when the reader already knows how to apply the idea.
+
+## Why are employees getting equipment sooner?
+
+In this illustration, an investigation confirmed that waiting for Finance delayed purchases.
+
+**When a new employee asks why the process changed**
+
+We found that waiting for Finance approval delayed equipment deliveries. To address this, we gave managers the authority to approve purchases directly.
+
+The second sentence answers the question raised by the first. A final sentence repeating the diagnosis would send the reader back to the starting point.
+
+**When the reader needs to compare the approval steps**
+
+Employees used to need approval from both their manager and Finance to buy equipment. Now their manager can approve the purchase directly, so employees get their equipment sooner.
+
+**When the reader wants the result first**
+
+Employees get equipment sooner because their managers can approve purchases directly. Previously, employees also had to wait for Finance.
+
+**For a headline or a reader who knows the process**
+
+Employees get equipment sooner because they no longer wait for Finance approval.
+
+## Did the approval change make delivery faster?
+
+**When only the sequence is known**
+
+Delivery times decreased after Finance approval was removed, although we haven't established a causal relationship.
+
+The qualification answers the question about cause once. The reader can see both what happened and what remains unknown.
+
+**When managers want a progress update and the review is scheduled**
+
+Delivery times fell 25% in the first three weeks after we removed Finance approval. We're still in the pilot and will assess the cause in three weeks.
+
+The pilot status explains why the answer is pending. The review date tells readers when to expect more information. An estimate of the share attributable to the change would require a more specific analysis plan.
+
+For machine-readable examples, see the [paired writing preferences](writing-preferences.json). Each comparison includes its own evidence and audience.

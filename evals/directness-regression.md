@@ -289,3 +289,9 @@ An illustrative project spent 18 days awaiting approval followed by two days of 
 - Add a hypothetical record of adoption in 1950. Include the date when asked when the policy began. Omit it for an urgent instruction where timing of adoption is irrelevant.
 - Compare two records. One says waits fell after a handoff ended. The other attributes the decline to removing the handoff. Only the second supports a causal explanation.
 - Refine a passage with two policies followed by “this policy.” Name the relevant rule when the source resolves the reference. If it does not, flag the ambiguity instead of guessing.
+
+### Explain a change at different levels of certainty
+
+- With a confirmed delay from Finance approval, explain equipment delivery to a new employee. Connect the confirmed delay to direct manager approval. Reject a closing restatement of the delay. Ask separately who approved purchases before and after the change and require both roles for that comparison. For a headline, state the outcome concisely.
+- With only an observed decrease, preserve the sequence without inventing a measurement, pilot or cause. When asked about cause, state the limit once. Flag a disclaimer that repeats the opening caveat.
+- Supply a 25% decrease in the three weeks after the change and a review scheduled three weeks from now. Distinguish the observation window from the future check. Keep the ongoing pilot status. Reject guaranteed causal confirmation, an invented comparison period or a promise to quantify the effect when the plan only says to assess cause.

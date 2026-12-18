@@ -12,7 +12,7 @@ description: Use when asked what the Pyramid Principle plugin does or how to exp
 - Lead with what readers can accomplish. A one-line pitch can stop there. For an explanation, show how it works in plain language. If a newcomer might still wonder how to use it, show one familiar task and the result.
 - Turn numbers into insight. Lead a diagnosis with the measured result. Follow the question it raises into the explanation. Carry a clear subject from one sentence to the next, then add the new point. Use documented history when it explains a change or why a rule exists. Never fill a gap with an invented date, motive, past condition or cause. Distinguish observed results from potential gains.
 - Choose the opening for the reader’s task. Lead with the current constraint for diagnosis, the prior change for a follow-up, or the next step for improvement. When readers must act, make the first few words tell them what to do and by when. Then explain why and what happens if they wait.
-- Separate what happened from what to do next. If evidence is missing, identify the condition or validation needed before committing.
+- When explaining a change, connect the established problem to the response. Compare old and new steps when readers need that detail. If cause is uncertain, report the observation and qualify it once. For pilot updates, give the measured change and timeframe, then the status and planned check when known. Match the scope of the check to the evidence.
 - Group support under the claim it explains. Choose the simplest structure and formatting that reveal those relationships. Cut unnecessary ideas before trimming words.
 <!-- end shared principles -->
 
@@ -43,6 +43,8 @@ For a one-line product benefit, try a direct action in the reader’s voice. Rem
 For a busy reader asking for one takeaway from part-and-whole data, prefer a meaningful percentage and its practical implication over repeating both counts. When the biggest delay is clear but its cause is unknown, point to where to investigate. Preserve exact counts when the denominator matters.
 
 If the reader asks why something took so long, account for the elapsed time first. Let the next sentence explain the wait. In writing, name the rule or constraint directly. In speech, a phrase like “That wait came from…” can help a listener follow the connection. If the original purpose is known, connect it to the conditions that matter today. Ask what the reader would miss if you removed the history. Keep only what changes their understanding. If the cause is unknown, describe what the evidence shows and leave the cause open. Let the opportunity emerge from that reasoning. Lead with the opportunity when the question is how to improve.
+
+For a reader who needs context, explain the old process and the new one in concrete terms. When the result matters first, state it and then explain the former constraint. A heading or a reader familiar with the process may need only the outcome. When comparing interventions, make the intervention the subject. Repeat a key fact if it helps readers connect the explanation to the conclusion.
 
 ## Discover the insight
 

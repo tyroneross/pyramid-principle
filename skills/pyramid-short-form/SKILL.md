@@ -1,6 +1,6 @@
 ---
 name: pyramid-short-form
-description: Use when asked to draft a decision memo, email, executive summary, status update, one-pager, Slack message or BLUF, even a brief one. Write the requested artifact.
+description: Use when asked to draft a short explanation for a new employee, pilot update, decision memo, email, executive summary, status update, one-pager, Slack message or BLUF, even a brief one. Write the requested artifact.
 user-invocable: false
 ---
 
@@ -13,13 +13,15 @@ user-invocable: false
 - Lead with what readers can accomplish. A one-line pitch can stop there. For an explanation, show how it works in plain language. If a newcomer might still wonder how to use it, show one familiar task and the result.
 - Turn numbers into insight. Lead a diagnosis with the measured result. Follow the question it raises into the explanation. Carry a clear subject from one sentence to the next, then add the new point. Use documented history when it explains a change or why a rule exists. Never fill a gap with an invented date, motive, past condition or cause. Distinguish observed results from potential gains.
 - Choose the opening for the reader’s task. Lead with the current constraint for diagnosis, the prior change for a follow-up, or the next step for improvement. When readers must act, make the first few words tell them what to do and by when. Then explain why and what happens if they wait.
-- Separate what happened from what to do next. If evidence is missing, identify the condition or validation needed before committing.
+- When explaining a change, connect the established problem to the response. Compare old and new steps when readers need that detail. If cause is uncertain, report the observation and qualify it once. For pilot updates, give the measured change and timeframe, then the status and planned check when known. Match the scope of the check to the evidence.
 - Group support under the claim it explains. Choose the simplest structure and formatting that reveal those relationships. Cut unnecessary ideas before trimming words.
 <!-- end shared principles -->
 
 ## Purpose
 
-A complete answer can be one sentence. Once a supported explanation answers the question, stop. Keep its original scope. A finding about one step cannot justify a claim about every step. If a cause is unknown, say so once without speculating or appending requests for more material. In a short diagnosis, state the largest contributor directly with its magnitude. Avoid repeating the question, adding a generic summary before the evidence or listing speculative remedies. For a brief explanation, connect the benefit to how it works. For a first-time user, show a concrete use when the reader would otherwise have to imagine the first step. Keep a requested one-line benefit focused on the outcome.
+For an explanation to a newcomer about a changed process, the old process is the starting point. Use “Previously, [person] needed [old steps]. Now [person] can [new step], so [benefit].” Adapt the wording. Reserve benefit-first for a results briefing or headline. This audience-specific choice takes precedence over the general direct-answer opening.
+
+A complete answer can be one sentence. Once a supported explanation answers the question, stop. Keep its original scope. A finding about one step cannot justify a claim about every step. For an ongoing pilot, report the measured outcome directly. Name the comparison and observation period if supplied. If asked about cause, state what remains to be tested once, preferably through the planned check and its date. When no check is scheduled, a concise statement of the evidence limit suffices. Avoid piling up qualifiers or inventing a commitment. In a short diagnosis, state the largest contributor directly with its magnitude. Avoid repeating the question, adding a generic summary before the evidence or listing speculative remedies. For a brief explanation, connect the benefit to how it works. For a first-time user, show a concrete use when the reader would otherwise have to imagine the first step. Keep a requested one-line benefit focused on the outcome.
 
 Draft a requested short-form artifact of about 500 words or fewer. Load `pyramid-principle-core` for structure and direct language. Add a `pyramid-source-integrity` check when facts or data materially affect the output; receive a claim packet only when strict trace mode applies.
 
@@ -91,6 +93,10 @@ Treat examples in `references/` as structural patterns. Do not copy their names,
 - **Slack or BLUF:** Remove greetings and sign-offs unless the user requests them. Use bullets only when they improve scanning.
 
 ## Keep the explanation connected
+
+For a newcomer, check that the reader encounters the former arrangement before the new outcome. A reader with shared context may need just the headline.
+
+For an ongoing pilot with a scheduled review, let the review question carry the uncertainty. For example, “In three weeks, we’ll assess whether the change contributed to the decline.” Avoid adding a separate disclaimer that it is too early to tell. When only timing is known, a single sentence can report the sequence and its limit. Skip a subject line that just repeats the body unless the user asks for an email.
 
 When explaining a gap between policy and practice, introduce the requirement, carry that subject into its documented purpose if relevant, then compare the time allowed with the time needed today. If the opening already states the gap, avoid repeating it. Never treat the requirement as a historical observation.
 

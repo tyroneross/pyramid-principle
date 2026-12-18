@@ -59,6 +59,8 @@ A source is specific only when another reviewer can find the evidence again:
 
 Check the adoption date, original purpose, past practice, current practice and cause of change as separate claims. Support for one cannot establish another. Check transitions too. “No longer” assumes a prior need, “since” can imply a cause and “still” implies continuity. A policy duration is not a historical measurement. An illustrative detail cannot enter a factual draft as evidence. Preserve the distinction between “after” and “because.” For urgent notices, separate the requested deadline from a calculated last safe date. Verify the calendar and processing rules before deriving a cutoff. Retain confirmed consequences without inventing penalties.
 
+For pilot updates, distinguish a change during a period from a comparison between periods. Preserve the baseline, measure and time windows as supplied. A before-and-after observation supports “after.” Use “correlation” only when the evidence establishes an association. A scheduled review establishes when the team will investigate, not whether it will identify a cause. Never invent a percentage, comparison group, pilot status or review date.
+
 For time-saving scenarios, distinguish a required waiting period from typical processing time. Honor explicit sequencing such as “then” when adding stage durations. Check for overlap only when the sequence is unclear. Calculate the reduction against the original stage and the revised total separately. Measure any claimed buffer against the stated reference point. A typical range cannot establish a guaranteed maximum.
 
 ## Check Data
