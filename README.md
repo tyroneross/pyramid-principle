@@ -12,7 +12,7 @@ To report a bug or request a feature: **`/pyramid-principle:submit-feedback`**.
 
 ## What it does
 
-This plugin packages Barbara Minto's Pyramid Principle and an optional source-integrity layer as eight composable skills. Each writing or review skill includes the essential Big Idea principles. The full Big Idea skill also works independently. Add source integrity when the work requires fact checking, material data, or strict source control.
+This plugin packages Barbara Minto's Pyramid Principle and an optional source-integrity layer as eight core skills. A ninth skill offers optional experiments. Each writing or review skill includes the essential Big Idea principles. The full Big Idea skill also works independently. Add source integrity when the work requires fact checking, material data, or strict source control.
 
 ## How the Big Idea guides a draft
 
@@ -22,10 +22,28 @@ The Big Idea governs the pyramid. It can appear in a heading, in the first sente
 
 [Read the six embedded principles](skills/pyramid-big-idea/SKILL.md#choose-what-matters) or [see the design decisions and optional orchestration plan](docs/skill-selection.md).
 
-## The 8 Skills
+## Optional experiments
+
+The [Pyramid experiments skill](skills/pyramid-experiments/SKILL.md) starts off in every new conversation. Ask your AI agent in plain language.
+
+| Goal | What to say |
+|---|---|
+| Find your writing voice | “Turn on voice discovery for team updates. Try this message …” |
+| Check one draft | “Use the grouping experiment for this draft only.” |
+| Check multiple uses | “Turn on Big Idea and preference experiments for this chat.” |
+| Check status | “What Pyramid experiments are on?” |
+| Stop one | “Turn off voice discovery.” |
+| Stop everything | **“Turn off Pyramid experiments.”** |
+
+Voice discovery compares two versions of your message. Pick A, B, both or neither. After two useful comparisons the agent offers a short voice card you can edit and reuse. Your choices stay in the conversation unless you choose to save them.
+
+“Turn on Pyramid experiments” enables four [diagnostics](skills/pyramid-experiments/diagnostics.md) covering grouping, the Big Idea, preference questions and skill selection. Voice discovery requires its own opt-in. These instructions rely on your agent retaining chat context. They add no background service, workspace switch or automatic routing.
+
+## The 9 Skills
 
 | Skill | Role | Example triggers |
 |---|---|---|
+| `pyramid-experiments` | Optional diagnostics and voice discovery | Explicit requests to start, check or stop experiments |
 | `pyramid-source-integrity` | Fact checking, source validation, calculations, data scope, and claim handoff | "fact-check this", "use only these facts", "validate the data" |
 | `pyramid-big-idea` | Select, express and test the audience’s central insight | "find the takeaway", "what matters here?", "Big Idea" |
 | `pyramid-principle-core` | Canonical rule library: SCQA, MECE, deduction vs induction, vertical/horizontal logic | "minto", "pyramid principle", "SCQA", "MECE" |
@@ -37,7 +55,7 @@ The Big Idea governs the pyramid. It can appear in a heading, in the first sente
 
 ## Review and refine
 
-In Claude Code, Codex or Antigravity, ask **Review and refine this draft** and supply the text. For a diagnosis alone, ask for a structural audit. All three hosts read the same eight skills. The selected model can change how the advice is worded.
+In Claude Code, Codex or Antigravity, ask **Review and refine this draft** and supply the text. For a diagnosis alone, ask for a structural audit. All three hosts use the same skill directory. The selected model can change how the advice is worded.
 
 In Classic or Studio, open **Review and refine**, check the model and select **Run review**. This starts a separate model request. The review considers the main answer, reasons, narrative, slide headlines and points, and working pages. For structured pages it reads **My edits** and leaves the original essay and saved versions alone. It uses the attached audience, question and source material. Attach updated material first if it should inform the review.
 

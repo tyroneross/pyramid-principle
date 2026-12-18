@@ -2,7 +2,7 @@
 
 ## What this plugin is
 
-Barbara Minto's Pyramid Principle plus a separate source-integrity layer, packaged as eight composable writing skills and an optional local HTML writing workspace. Each skill is independently addressable by its skill ID. The workspace uses a local Node server; it adds no agents or MCP server.
+Barbara Minto's Pyramid Principle plus a separate source-integrity layer, packaged as eight core skills, an opt-in experimental skill and an optional local HTML writing workspace. Each skill is independently addressable by its skill ID. The workspace uses a local Node server; it adds no agents or MCP server.
 
 ## How Codex accesses this plugin
 
@@ -12,6 +12,7 @@ Barbara Minto's Pyramid Principle plus a separate source-integrity layer, packag
 
 | Skill ID | Purpose | Load when |
 |---|---|---|
+| `pyramid-experiments` | Optional diagnostics and voice discovery | Explicit requests to start, check or stop experiments |
 | `pyramid-source-integrity` | Fact checking, source validation, calculations, data scope, and claim handoff | Load before and after structuring source-bound or data-bearing work |
 | `pyramid-big-idea` | Select and test the central insight, placement and formatting for this audience | Load for drafting, structuring, audit and refinement |
 | `pyramid-principle-core` | Canonical rule library: SCQA, MECE, deduction/induction, vertical/horizontal logic | Load for every structure or storyline task |
