@@ -23,7 +23,7 @@
     <details class="source-panel panel" open>
       <summary>01 <span>Start with your material</span></summary>
       <div class="panel-content">
-        <p class="panel-intro">Paste what you know. Give the draft a question to answer.</p>
+        <p class="panel-intro">Paste your notes and add the reader’s question.</p>
         <label for="source">Source material</label><textarea id="source" rows="10" placeholder="Paste notes, research, an existing draft, or a few rough ideas…"></textarea>
         <p class="field-hint">These fields prepare your next draft. Attach them to the current draft to include them in JSON.</p>
         <label for="audience">Who is this for?</label><input id="audience" placeholder="e.g. Product leadership">
@@ -32,7 +32,7 @@
         <button id="generate" class="primary wide">Generate draft <span aria-hidden="true">↗</span></button><button id="cancel-generation" class="wide" hidden>Cancel generation</button>
         <p id="generation-status" class="field-hint" role="status">Generating sends this material to the model. Review uses only material attached to the draft.</p>
         <p id="generation-error" class="error" role="alert" hidden></p>
-        <button id="attach-material" class="subtle wide" disabled>Attach material to current draft</button><p id="brief-status" class="field-hint" role="status"></p>
+        <button id="attach-material" class="subtle wide" disabled>Attach to this draft</button><p id="brief-status" class="field-hint" role="status"></p>
         <div class="source-tools"><button id="example" class="subtle">Load example</button><button id="blank" class="subtle">Start blank</button></div>
         <div class="tip"><span class="eyebrow">A useful starting point</span><p>The big idea answers the audience’s question. Each supporting reason answers “Why?” or “How?”</p></div>
       </div>
@@ -44,11 +44,11 @@
       <div class="answer-card"><div class="answer-caption"><label for="answer">THE MAIN ANSWER</label></div><textarea id="answer" rows="2" aria-describedby="answer-hint" placeholder="State your recommendation or finding"></textarea></div>
       <div class="section-label"><div><h2>Supporting reasons</h2><p>Distinct claims that explain your answer.</p></div><button id="add-reason" class="subtle">Add reason +</button></div>
       <div id="reasons" class="reason-grid" role="group" aria-label="Supporting reason claims"></div>
-      <div class="order-row"><label for="order">Ordering principle</label><select id="order"><option value="structural">Parts of a whole</option><option value="comparative">An explicit priority</option><option value="chronological">Time or steps</option><option value="deductive">A chain of reasoning</option></select><span id="order-hint" class="field-hint">Reorder cards to apply it.</span></div>
+      <div class="order-row"><label for="order">Card order</label><select id="order"><option value="structural">Parts of a whole</option><option value="comparative">Most important first</option><option value="chronological">Time or step order</option><option value="deductive">Premises to conclusion</option></select><span id="order-hint" class="field-hint">Move the cards to match this order.</span></div>
       <div id="storyline-view" class="storyline-view" role="group" aria-label="Story view"><button type="button" data-story-view="storyline" aria-pressed="true">Storyline</button><button type="button" data-story-view="narrative" aria-pressed="false">Narrative</button></div>
       <section id="slides-area" aria-label="Slide storyline"><div class="section-label"><div><h2>Your slide storyline <span id="card-count" class="quiet"></span></h2><p>Read the headlines in order. Do they tell the story?</p></div><button id="add-card">Add slide +</button></div><div class="card-help"><span>Drag the handle to reorder · Select a card to edit</span><span id="selected-position"></span></div><div id="cards" class="cards"></div></section>
       <div id="writing-area" hidden><div class="section-label"><div><h2>Your draft</h2><p id="writing-hint">Start with the answer, then develop its support.</p></div><span id="word-count" class="quiet"></span></div><textarea id="prose" class="prose" aria-label="Draft body" rows="18" placeholder="Generate a draft from your material, or write your answer and supporting points here…"></textarea></div>
-      <details class="review-panel"><summary><span>Review the structure</span><span id="review-count" class="quiet"></span></summary><ul id="review-notes"></ul><p class="field-hint">These prompts check missing pieces and order. They do not certify facts or the logic of your argument.</p></details>
+      <details class="review-panel"><summary><span>Check draft structure</span><span id="review-count" class="quiet"></span></summary><ul id="review-notes"></ul><p class="field-hint">Check for gaps and ordering issues here. Verify facts and reasoning separately.</p></details>
       <footer class="artifact-footer"><span>Editable by you. Readable by AI.</span><div><button id="import" class="subtle">Import JSON</button><button id="view-json" class="subtle">View JSON</button><button id="export" class="primary">Save JSON ↓</button></div><a id="saved-json" hidden download>Download saved JSON</a><input type="file" id="import-file" accept=".json,application/json" hidden></footer>
     </section>
     <details class="inspector panel" open>

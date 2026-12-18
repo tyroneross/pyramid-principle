@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Route brief status updates and register writing skills for Cursor. [Check automatic selection](evals/host-routing.md) with unprompted tasks and an unrelated control.
+
+- Choose wording by purpose. Use action verbs for controls and instructions, concise topics for headings and measured changes for results. [Routing examples](docs/wording-routes.md) cover editing, audits, drafting and verification. Preserve required text.
+
 ## [0.1.3](https://github.com/tyroneross/pyramid-principle/compare/pyramid-principle-v0.1.2...pyramid-principle-v0.1.3) (2026-09-06)
 
 

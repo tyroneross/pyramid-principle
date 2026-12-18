@@ -6,6 +6,10 @@ For example, suppose your project took 20 days, including 18 days waiting for ap
 
 ## Start here
 
+[Configure automatic discovery](docs/wording-routes.md#automatic-discovery) and [test host routing](evals/host-routing.md).
+
+[Choose a skill by task](docs/wording-routes.md). For example, ask for an audit to diagnose a confusing message or a refinement to rewrite it. Use your design tool to test how the revised text fits the screen.
+
 You do not type a command. Describe the writing task in plain language. The host uses skill descriptions to select guidance for requests such as "draft this as an exec summary", "structure this report", "audit this memo for structure", "fact-check these claims first". The routing table below shows which phrasing reaches which skill.
 
 To report a bug or request a feature: **`/pyramid-principle:submit-feedback`**.

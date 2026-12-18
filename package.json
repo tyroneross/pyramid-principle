@@ -40,8 +40,11 @@
     ".antigravity-plugin/",
     ".claude-plugin/",
     ".codex-plugin/",
+    ".cursor-plugin/",
+    "hooks/",
     "skills/",
     "docs/",
+    "evals/host-routing.md",
     "workspace/",
     "README.md",
     "LICENSE"

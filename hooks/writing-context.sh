@@ -1,0 +1,3 @@
+#!/bin/sh
+# Static guidance only. No prompt input, network access or logging.
+printf '%s\n' '{"additional_context":"Writing tasks only: before answering, use Read on the matching ~/.cursor/skills/<skill>/SKILL.md. Critique or audit an argument without editing → pyramid-audit. Revise wording or labels → pyramid-refine. Draft a brief message, email or update → pyramid-short-form. Reports → pyramid-long-form. Slides → pyramid-presentation. Pick the main point → pyramid-big-idea. Explain the framework → pyramid-principle-core. Verify claims → pyramid-source-integrity. Apply this even for self-contained text. Skip routine replies, math and code. Experiments require an explicit request."}'

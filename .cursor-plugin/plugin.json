@@ -1,0 +1,33 @@
+{
+  "name": "pyramid-principle",
+  "description": "Find the Big Idea your audience needs, organize its support with the Pyramid Principle and choose a clear opening and format. Check the strength of claims against their sources.",
+  "author": {
+    "name": "Tyrone Ross",
+    "url": "https://github.com/tyroneross"
+  },
+  "repository": "https://github.com/tyroneross/pyramid-principle",
+  "license": "Apache-2.0",
+  "keywords": [
+    "writing",
+    "pyramid-principle",
+    "minto",
+    "communication",
+    "executive",
+    "audit",
+    "fact-checking",
+    "data-validation"
+  ],
+  "homepage": "https://github.com/tyroneross/pyramid-principle",
+  "skills": [
+    "./skills/pyramid-audit",
+    "./skills/pyramid-big-idea",
+    "./skills/pyramid-experiments",
+    "./skills/pyramid-long-form",
+    "./skills/pyramid-presentation",
+    "./skills/pyramid-principle-core",
+    "./skills/pyramid-refine",
+    "./skills/pyramid-short-form",
+    "./skills/pyramid-source-integrity"
+  ],
+  "hooks": "./hooks/cursor.json"
+}
