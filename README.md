@@ -1,18 +1,36 @@
-# pyramid-principle
+# Pyramid Principle
 
-The Pyramid Principle plugin helps you turn scattered notes into a clear answer for your reader. It identifies the question your reader needs answered, puts the main point where they can find it and groups the evidence that supports it.
+Turn notes into a clear answer, then reuse the same reasoning in a report, a presentation and a short update. Pyramid Principle helps your writing agent decide what matters, group supporting claims and preserve the evidence behind them.
 
-For example, suppose your project took 20 days, including 18 days waiting for approval. Ask the plugin, “Explain to my manager why two days of work took 20 days.” It could open your update with **“The team spent 18 of the 20 days waiting for approval.”**
+## Try one argument in three formats
 
-## Start here
+Ask your agent to **“Write a brief for wiki editors on how to keep research accurate. Cover independent sources, corrections and changes to parent summaries.”** Then try these follow-ups in the same project.
 
-[Configure automatic discovery](docs/wording-routes.md#automatic-discovery) and [test host routing](evals/host-routing.md).
+| Ask for | What changes |
+|---|---|
+| “Turn the brief into four slide headlines.” | Each headline makes one claim. You can change the slide order without moving the supporting evidence. |
+| “Summarize it in two sentences for the team.” | The update keeps the main point. The underlying map retains the details you left out. |
+| “Add a rule requiring an editor to approve corrections.” | The agent updates the relevant claim and checks whether the conclusion still holds. |
 
-[Choose a skill by task](docs/wording-routes.md). For example, ask for an audit to diagnose a confusing message or a refinement to rewrite it. Use your design tool to test how the revised text fits the screen.
+[Inspect the wiki research example](arguments/wiki-research.json) or [choose a skill by task](docs/wording-routes.md).
 
-You do not type a command. Describe the writing task in plain language. The host uses skill descriptions to select guidance for requests such as "draft this as an exec summary", "structure this report", "audit this memo for structure", "fact-check these claims first". The routing table below shows which phrasing reaches which skill.
+## How project maps work
 
-To report a bug or request a feature: **`/pyramid-principle:submit-feedback`**.
+In a Git checkout, the lead writing skill asks the host to save a topic under `arguments/<topic>.json`. This requires Git, Node.js 22 or later and a host with shell and write access. You can work entirely in chat. The agent must run the [sync command](docs/skill-map-sync.md) for a save to occur. It checks the file revision and rejects conflicting updates.
+
+**Review the file before sharing it.** Maps can contain claims, audience details and source excerpts. They are visible to Git, and the plugin never commits or pushes them. Ask for “no save” to keep a request in chat. An audit alone leaves the map unchanged.
+
+To edit a hierarchy visually, run this from the plugin checkout and open the printed address.
+
+```sh
+npm run workspace -- --project /absolute/path/to/your-project
+```
+
+Choose **Argument map**, open a topic and apply it to the current format. **Save to project** writes the map. **Save JSON** exports a separate draft. [Read the editing guide](docs/argument-maps.md).
+
+## Get started
+
+[Download the latest release](https://github.com/tyroneross/pyramid-principle/releases/latest) or clone the repository. Use the extracted folder or checkout as the plugin root. [Configure automatic discovery](docs/wording-routes.md#automatic-discovery) and [check which skills your host selects](evals/host-routing.md).
 
 ## What it does
 
@@ -28,7 +46,7 @@ The Big Idea governs the pyramid. It can appear in a heading, in the first sente
 
 ## Optional experiments
 
-The [Pyramid experiments skill](skills/pyramid-experiments/SKILL.md) starts off in every new conversation. Ask your AI agent in plain language.
+The [Pyramid experiments skill](skills/pyramid-experiments/SKILL.md) is disabled by default in each new conversation. Ask your AI agent in plain language.
 
 | Goal | What to say |
 |---|---|
@@ -165,28 +183,7 @@ Claude Code and Codex load `skills/` from their plugin manifests. Antigravity us
 
 Apache-2.0
 
-## Codex
-
-This package now ships an additive Codex plugin surface alongside the existing Claude Code package. The Claude package remains authoritative for Claude behavior; the Codex package adds a parallel `.codex-plugin/plugin.json` install surface without changing the Claude runtime.
-
-Package root for Codex installs:
-- the repository root (`.`)
-
-Primary Codex surface:
-- skills from `./skills` when present
-- MCP config from `(none)` when present
-
-Install the package from this package root using your current Codex plugin install flow. The Codex package is additive only: Claude-specific hooks, slash commands, and agent wiring remain unchanged for Claude Code.
-
-### Before and after persona review
-
-Open `http://127.0.0.1:4318/review` to compare the workspace before and after the October 1 design review. The **Open new version** button opens the current workspace in a separate browser tab. The frozen before version is served on port 4319 from `.pyramid-workspace/reviews/before-persona/files/workspace/`. This local snapshot is ignored by Git and is absent from a fresh clone or npm install; its source identity is commit `56437fb`. The current studio runs without it. The running comparison has independent browser storage on each origin.
-
-To restart the preserved before version in this checkout, run:
-
-```sh
-PYRAMID_PORT=4319 node .pyramid-workspace/reviews/before-persona/files/workspace/server.mjs
-```
+## Workspace editing and review
 
 The source panel prepares a generation brief. **Attach material to current draft** explicitly copies its source, audience, and question into the current artifact for manual authoring and JSON export. Attaching rejects a source change that would break existing exact excerpts; it does not silently remove evidence. The generation-review dialog exposes the proposed slides and their excerpts, or the proposed prose, before replacement.
 
@@ -205,9 +202,3 @@ Portable JSON may include optional `pages: [{id,title,sections:[{id,level,headin
 
 
 **Text review** shows Current, Proposed and My edits with the same heading groups as Pages. Editing Current or Proposed creates a recoverable local copy; **Save as alternative** stores a named, independent option. Multiple alternatives can be selected, edited into further options, or explicitly used in Pages. Original source versions stay available. Browser recovery and Save JSON include copy drafts and every saved alternative. Company/date metadata uses compact spacing, paragraphs have smaller gaps than sections, and both editing views share that text rendering.
-
-## Share an argument across formats
-
-In a Git project, the lead writing skill [saves the argument automatically](docs/skill-map-sync.md) using Node and the host shell. The workspace is optional. Draft a report, adapt it for slides and shorten it for email using the same topic file. See the [wiki research example](arguments/wiki-research.json). Skill instructions depend on the host executing them. The CLI verifies writes and rejects stale revisions. It runs only when invoked.
-
-Run `npm run workspace -- --project /absolute/path/to/project` and open **Argument map** to organize claims, save them in the project's `arguments/` directory and apply them to slides, long writing or short writing. [How to use project maps](docs/argument-maps.md)
